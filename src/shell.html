@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#faf7f0">
+<title>オンラインストア（プロトタイプ）</title>
+<meta name="description" content="印鑑専門店オンラインストア リニューアルのスマートフォン画面案（操作できるプロトタイプ）">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<div id="stage">
+  <aside id="protoPanel" aria-label="プロトタイプの案内"></aside>
+  <div id="device">
+    <div id="scroller">
+      <div class="notice">一級印章彫刻技能士が一本ずつ彫刻｜税込11,000円以上で送料無料</div>
+      <header class="hdr"><div class="hdr-in">
+        <a class="logo" href="#/" aria-label="ショップトップへ"><span id="logoMark"></span><span><span class="logo-name" id="shopName"></span><span class="logo-sub" id="shopSub"></span></span></a>
+        <nav class="hdr-nav" aria-label="メインメニュー"><a href="#/?s=personal">個人の印鑑</a><a href="#/?s=company">会社の印鑑</a><a href="#/?s=scene">お祝いから選ぶ</a><a href="#/guide">ご利用ガイド</a></nav>
+        <div class="hdr-act"><a class="icon-btn" href="#/cart" aria-label="カート"><span id="icoCart"></span><span class="cart-badge" id="cartBadge" hidden>0</span></a><button type="button" class="icon-btn" data-act="menu" aria-label="メニューを開く"><span id="icoMenu"></span></button></div>
+      </div></header>
+      <main id="view"></main>
+      <footer class="ftr"><div class="wrap">
+        <a class="logo" href="#/"><span id="logoMark2"></span><span><span class="logo-name js-shopname"></span><span class="logo-sub">一級印章彫刻技能士の印鑑専門店</span></span></a>
+        <nav class="ftr-links" aria-label="フッターメニュー"><a href="#/?s=personal">個人の印鑑</a><a href="#/?s=company">会社の印鑑</a><a href="#/?s=scene">お祝いから選ぶ</a><a href="#/guide">ご利用ガイド・よくある質問</a><a href="#/tokushoho">特定商取引法に基づく表記</a><a href="#/privacy">プライバシーポリシー</a><a href="#/">公式サイトへ戻る</a><a href="#/overview">制作概要（資料）</a></nav>
+        <p>［所在地］／［電話番号］／受付 平日10:00〜17:00</p>
+        <small>© <span class="js-shopname"></span>　Prototype for proposal</small>
+      </div></footer>
+    </div>
+    <div id="layer"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+</div>
+<button type="button" id="protoFab" data-act="protoOpen" aria-label="プロトタイプの案内を開く">試作<br>案内</button>
+<div id="printArea"></div>
+<script>
+/*JS*/
+</script>
+</body>
+</html>

@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#faf7f0">
+<title>オンラインストア（プロトタイプ）</title>
+<meta name="description" content="印鑑専門店オンラインストア リニューアルのスマートフォン画面案（操作できるプロトタイプ）">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   配色・文字（既存公式サイトに合わせて変数を差し替え可能）
+   ========================================================= */
+:root{
+  --paper:#faf7f0; --paper-2:#f2ece0; --card:#fff;
+  --ink:#29231f; --ink-2:#5b524a; --ink-3:#8c8379;
+  --line:#e7e0d3; --line-2:#d6ccbb;
+  --shu:#b5382a; --shu-d:#8e2a1f; --shu-l:#fbefec;
+  --kin:#9a7733; --kin-l:#f6efdd;
+  --ai:#2c4a64; --ai-d:#1f3549; --ai-l:#e9eff4;
+  --ok:#3d7a4f;
+  --shadow:0 1px 2px rgba(41,35,31,.05),0 6px 18px rgba(41,35,31,.07);
+  --serif:"Shippori Mincho","Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP",serif;
+  --sans:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);font-size:15px;line-height:1.75;color:var(--ink);background:var(--paper);letter-spacing:.02em;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit;letter-spacing:inherit;-webkit-tap-highlight-color:transparent}
+input,select,textarea{font:inherit;color:inherit}
+ul,ol{list-style:none}
+img,svg{display:block;max-width:100%}
+[hidden]{display:none!important}
+.serif{font-family:var(--serif)}
+.muted{color:var(--ink-3)}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:700;letter-spacing:.06em;line-height:1.5}
+
+/* ---------- ステージ（PCでのスマホ枠表示） ---------- */
+#device{container:app/inline-size;position:relative;background:var(--paper)}
+#protoPanel{display:none}
+body.frame{height:100vh;overflow:hidden;background:radial-gradient(circle at 18% 12%,#f4eee3,#ddd5c7)}
+body.frame #stage{display:flex;align-items:center;justify-content:center;gap:36px;height:100vh;padding:20px}
+body.frame #protoPanel{display:block;width:372px;flex:none;height:calc(100vh - 40px);overflow:auto;background:#fff;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.12);padding:24px 22px}
+body.frame #device{width:404px;flex:none;height:min(870px,calc(100vh - 40px));border:12px solid #1b1b1d;border-radius:48px;overflow:hidden;transform:translateZ(0);box-shadow:0 30px 70px rgba(0,0,0,.28),inset 0 0 0 1px #000}
+body.frame #scroller{height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+body.frame #scroller::-webkit-scrollbar{display:none}
+body.modal-open{overflow:hidden}
+body.frame.modal-open #scroller{overflow:hidden}
+
+/* ---------- プロトタイプ用パネル ---------- */
+.pn-badge{display:inline-block;background:var(--ink);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.16em;padding:3px 10px;border-radius:4px}
+.pn-head h2{font-size:19px;margin:10px 0 8px;line-height:1.5}
+.pn-head p{font-size:12.5px;color:var(--ink-2);line-height:1.7}
+.pn-sec{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.pn-sec h3{font-family:var(--sans);font-size:12px;letter-spacing:.1em;color:var(--ink-3);margin-bottom:8px}
+.pn-steps{counter-reset:s}
+.pn-steps li{counter-increment:s;position:relative;padding:6px 0 6px 30px;font-size:12.8px;line-height:1.6}
+.pn-steps li::before{content:counter(s);position:absolute;left:0;top:6px;width:21px;height:21px;border-radius:50%;background:var(--shu);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.pn-steps a,.pn-foot a{color:var(--shu);text-decoration:underline;text-underline-offset:2px}
+.pn-group{font-size:11px;color:var(--ink-3);margin:10px 0 2px;font-weight:700}
+.pn-list a{display:flex;gap:8px;align-items:baseline;padding:5px 8px;border-radius:7px;font-size:13px}
+.pn-list a:hover{background:var(--paper)}
+.pn-list a.on{background:var(--shu-l);color:var(--shu-d);font-weight:700}
+.pn-list .no{font-size:10.5px;color:var(--ink-3);width:18px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.pn-list a.on .no{color:var(--shu)}
+.pn-list .ex{font-size:10px;border:1px solid var(--line-2);border-radius:4px;padding:0 5px;color:var(--ink-3);margin-left:auto}
+.pn-ctrl{display:grid;gap:8px}
+.pn-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line-2);border-radius:10px;padding:9px 12px;font-size:12.8px;font-weight:700;background:#fff;width:100%}
+.pn-btn .st{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--paper-2);color:var(--ink-3)}
+.pn-btn .st.on{background:var(--ok);color:#fff}
+.pn-foot{font-size:11.5px;color:var(--ink-3);margin-top:16px;line-height:1.7}
+#protoFab{position:fixed;right:10px;bottom:88px;z-index:400;width:48px;height:48px;border-radius:50%;background:rgba(41,35,31,.88);color:#fff;font-size:10px;font-weight:700;line-height:1.2;display:grid;place-items:center;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);letter-spacing:.04em}
+body.modal-open #protoFab{display:none}
+body.frame #protoFab{display:none}
+
+/* ---------- ヘッダー・フッター ---------- */
+.notice{background:var(--ink);color:#f1ebdf;font-size:11px;text-align:center;padding:6px 10px;letter-spacing:.06em}
+.hdr{position:sticky;top:0;z-index:50;background:rgba(250,247,240,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hdr-in{display:flex;align-items:center;gap:8px;height:58px;padding:0 8px 0 14px;max-width:1160px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:9px;min-width:0}
+.logo-mark{width:34px;height:34px;flex:none}
+.logo-name{font-family:var(--serif);font-weight:700;font-size:18px;letter-spacing:.14em;line-height:1.15;display:block}
+.logo-sub{font-size:9.5px;color:var(--ink-3);letter-spacing:.04em;display:block;white-space:nowrap}
+.hdr-nav{display:none;margin-left:auto;gap:4px}
+.hdr-nav a{font-size:13px;font-weight:500;padding:8px 12px;border-radius:8px}
+.hdr-nav a:hover{background:var(--paper-2)}
+.hdr-act{margin-left:auto;display:flex;align-items:center}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;position:relative;flex:none}
+.icon-btn:hover{background:var(--paper-2)}
+.cart-badge{position:absolute;top:5px;right:3px;background:var(--shu);color:#fff;font-size:10px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px;font-weight:700;line-height:1}
+.ftr{background:#2b2420;color:#d9d1c4;padding:36px 0 110px;margin-top:20px;font-size:12.5px}
+.ftr .logo-name{color:#fff}
+.ftr .logo-sub{color:#a99f91}
+.ftr-links{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:20px 0}
+.ftr-links a{padding:4px 0;color:#e9e2d6}
+.ftr small{color:#8f8576;display:block;margin-top:16px}
+body[data-page="admin"] .notice,body[data-page="admin"] .hdr,body[data-page="admin"] .ftr{display:none}
+
+/* ---------- 共通部品 ---------- */
+.wrap{max-width:1160px;margin:0 auto;padding:0 16px}
+.narrow{max-width:760px;margin:0 auto;padding:0 16px}
+.sec{padding:44px 0 8px;scroll-margin-top:64px}
+.sec-head{text-align:center;margin-bottom:22px}
+.en{display:block;font-family:var(--sans);font-size:10.5px;letter-spacing:.32em;color:var(--kin);font-weight:700;margin-bottom:4px}
+.sec-head h2{font-size:23px}
+.sec-head p{font-size:13px;color:var(--ink-2);margin-top:8px;line-height:1.8}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:999px;font-weight:700;font-size:15px;line-height:1.3;text-align:center;transition:background .15s,transform .1s}
+.btn:active{transform:scale(.98)}
+.btn small{font-weight:500}
+.btn-shu{background:var(--shu);color:#fff;box-shadow:0 4px 14px rgba(181,56,42,.28)}
+.btn-shu:hover{background:var(--shu-d)}
+.btn-ai{background:var(--ai);color:#fff;box-shadow:0 4px 14px rgba(44,74,100,.28)}
+.btn-ai:hover{background:var(--ai-d)}
+.btn-ink{background:var(--ink);color:#fff}
+.btn-line{border:1.5px solid var(--ink);background:#fff;color:var(--ink)}
+.btn-ghost{background:var(--paper-2)}
+.btn-sm{min-height:40px;padding:0 15px;font-size:13px}
+.btn-block{display:flex;width:100%}
+.btn-txt{font-size:13px;color:var(--ink-3);text-decoration:underline;padding:8px}
+.link{color:var(--shu);text-decoration:underline;text-underline-offset:3px}
+.link-btn{color:var(--shu);font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+.box{background:#fff;border-radius:16px;padding:18px 16px;box-shadow:var(--shadow);margin:16px 0}
+.box h3{font-size:17px;margin-bottom:8px}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;border-radius:999px;padding:2px 9px}
+.tag-shu{background:var(--shu-l);color:var(--shu-d)}
+.tag-ai{background:var(--ai-l);color:var(--ai)}
+.tag-kin{background:var(--kin-l);color:var(--kin)}
+.std-tag{font-size:10.5px;font-weight:700;background:var(--kin-l);color:var(--kin);border-radius:5px;padding:2px 7px;white-space:nowrap}
+.plus{font-size:12px;color:var(--shu);font-weight:700;white-space:nowrap}
+.hint{font-size:11.5px;color:var(--ink-3);margin-top:5px;line-height:1.6}
+.ph{position:relative;overflow:hidden;background:var(--paper-2)}
+.ph>svg{position:absolute;inset:0;width:100%;height:100%}
+.ph>img.ph-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
+.ph-id{display:none}
+body.dev .ph-id{display:block;position:absolute;left:6px;bottom:6px;z-index:3;background:rgba(0,0,0,.66);color:#fff;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:4px;letter-spacing:.04em}
+.devnote{display:none;background:#fff8c8;border:1px solid #eadb7c;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.65;margin:12px 0;color:#5a4a00}
+.devnote::before{content:"Wix実装メモ";display:block;font-weight:700;font-size:10.5px;letter-spacing:.1em;margin-bottom:2px;color:#8a7300}
+body.dev .devnote{display:block}
+.proto-note{border:1.5px dashed #bfae8c;background:#fffdf7;border-radius:12px;padding:11px 13px;font-size:12.3px;line-height:1.7;margin:14px 0;color:var(--ink-2)}
+.proto-note::before{content:"プロトタイプの説明";display:block;font-weight:700;font-size:10.5px;letter-spacing:.1em;color:var(--kin);margin-bottom:2px}
+.acc{background:#fff;border-radius:14px;box-shadow:var(--shadow);margin:14px 0;overflow:hidden}
+.acc>summary{list-style:none;cursor:pointer;padding:14px 44px 14px 16px;font-weight:700;font-size:14px;position:relative}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary::after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.acc[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+.acc-b{padding:0 16px 16px}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--line);background:#fff}
+.tbl{border-collapse:collapse;width:100%;font-size:12.5px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top;line-height:1.6}
+.tbl thead th{background:var(--paper-2);font-size:11.5px;white-space:nowrap}
+.tbl tbody th{background:#fcfaf6;white-space:nowrap;font-weight:700}
+.tbl tr:last-child>*{border-bottom:0}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.12)}
+.sw-tsuge{background:linear-gradient(90deg,#b88a3e,#ecd08f,#b88a3e)}
+.sw-kuro{background:linear-gradient(90deg,#111,#555,#111)}
+.sw-shima{background:linear-gradient(90deg,#eadcc0 0 40%,#4a3826 40% 55%,#f6eedc 55%)}
+.sw-shiro{background:linear-gradient(90deg,#e8d6b0,#fffaf0,#e8d6b0)}
+.stars{color:var(--kin);letter-spacing:1px;white-space:nowrap}
+.stars i{color:var(--line-2);font-style:normal}
+
+/* ---------- トップ ---------- */
+.hero{position:relative;min-height:470px;color:#fff;display:flex;align-items:flex-end;overflow:hidden;background:#1d140e}
+.hero>.ph{position:absolute;inset:0;background:#1d140e}
+.hero::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgba(18,12,8,0) 18%,rgba(18,12,8,.62) 42%,rgba(18,12,8,.9) 70%)}
+.hero-txt{position:relative;z-index:3;padding:30px 18px 54px;width:100%;max-width:1160px;margin:0 auto}
+.hero-eyebrow{font-size:11.5px;letter-spacing:.2em;color:#f1d9a8;font-weight:700}
+.hero h1{font-size:33px;line-height:1.45;letter-spacing:.16em;margin:8px 0 10px;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.hero .lead{font-size:13px;line-height:1.85;color:#f3ede3;text-shadow:0 1px 8px rgba(0,0,0,.6);margin-bottom:20px;max-width:520px}
+.hero-cta{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px}
+.hero-cta .btn{min-height:60px;flex-direction:column;gap:2px;border-radius:14px;font-size:14.5px;padding:8px 6px}
+.hero-cta .btn small{font-size:10px;opacity:.88;letter-spacing:0}
+.quick{background:#fff;border-radius:18px;margin:-30px 12px 0;position:relative;z-index:4;padding:18px 14px 16px;box-shadow:0 8px 30px rgba(41,35,31,.12)}
+.quick h2{font-size:16px;text-align:center;margin-bottom:2px}
+.quick>p{font-size:11.5px;color:var(--ink-3);text-align:center;margin-bottom:12px}
+.quick-row{display:flex;gap:8px;align-items:stretch;margin-top:10px}
+.quick-lbl{writing-mode:vertical-rl;font-family:var(--serif);font-weight:700;font-size:12.5px;letter-spacing:.3em;border-radius:8px;display:grid;place-items:center;padding:6px 3px;color:#fff;flex:none}
+.quick-lbl.shu{background:var(--shu)}
+.quick-lbl.ai{background:var(--ai)}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:1}
+.qi{border:1px solid var(--line);border-radius:10px;padding:8px 2px 7px;text-align:center;background:var(--paper);display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.3}
+.qi:hover{border-color:var(--ink-3)}
+.qi .mini-seal{width:20px;height:30px}
+.qi b{font-size:12px;letter-spacing:0}
+.qi small{font-size:9.5px;color:var(--ink-3)}
+.quick-more{display:flex;justify-content:space-between;align-items:center;margin:10px 0 0 34px;padding:9px 12px;border-radius:10px;background:var(--ai-l);color:var(--ai);font-size:12.5px;font-weight:700}
+.scenes{display:grid;gap:16px}
+.scene{background:#fff;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.scene .ph{aspect-ratio:16/9}
+.scene-body{padding:16px 16px 18px;display:flex;flex-direction:column;flex:1}
+.scene-tag{font-size:11.5px;color:var(--shu);font-weight:700;letter-spacing:.14em}
+.scene h3{font-size:18.5px;margin:4px 0 6px;line-height:1.55}
+.scene p{font-size:13px;color:var(--ink-2);line-height:1.8}
+.scene-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:14px}
+.gift-note{display:flex;gap:8px;align-items:center;justify-content:center;font-size:12.5px;color:var(--ink-2);margin-top:16px;text-align:center}
+.cat-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.cat-mark{width:6px;align-self:stretch;border-radius:3px;background:var(--shu)}
+.cat-mark.ai{background:var(--ai)}
+.cat-head h2{font-size:23px}
+.cat-desc{font-size:13px;color:var(--ink-2);margin-bottom:6px}
+.sub-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:16px;margin:22px 0 10px;scroll-margin-top:70px}
+.sub-h span{font-family:var(--sans);font-size:11.5px;color:var(--shu);font-weight:700;letter-spacing:0}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pcard{background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;position:relative;transition:transform .15s}
+.pcard:hover{transform:translateY(-2px)}
+.pcard .ph{aspect-ratio:1/1}
+.pcard-body{padding:10px 12px 14px;display:flex;flex-direction:column;flex:1}
+.pcard h3{font-size:14.5px;line-height:1.45;letter-spacing:.02em}
+.pcard .use{font-size:11.3px;color:var(--ink-2);line-height:1.55;margin-top:3px}
+.pcard .price{font-family:var(--serif);font-weight:700;font-size:17px;margin-top:auto;padding-top:6px}
+.pcard .price small{font-size:11px;font-family:var(--sans);font-weight:400;color:var(--ink-3)}
+.flag{position:absolute;top:9px;left:9px;z-index:3;background:var(--shu);color:#fff;font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:999px}
+.banner-co{display:block;position:relative;border-radius:18px;overflow:hidden;margin-top:22px;color:#fff;min-height:200px;box-shadow:var(--shadow)}
+.banner-co .ph{position:absolute;inset:0}
+.banner-co::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(90deg,rgba(15,25,35,.86),rgba(15,25,35,.25))}
+.banner-co-txt{position:relative;z-index:3;padding:22px 18px}
+.banner-co-txt p{font-size:11.5px;letter-spacing:.16em;color:#d9c48f;font-weight:700}
+.banner-co-txt h3{font-size:19px;margin:4px 0 8px;line-height:1.55}
+.banner-co-txt small{display:block;font-size:12px;opacity:.85;margin-bottom:14px;max-width:420px;line-height:1.7}
+.banner-co-txt span{display:inline-flex;gap:6px;align-items:center;background:#fff;color:var(--ai);font-weight:700;font-size:13px;border-radius:999px;padding:8px 16px}
+.points{display:grid;gap:12px}
+.point{background:#fff;border-radius:16px;padding:18px 16px;box-shadow:var(--shadow)}
+.point-no{font-family:var(--serif);font-size:13px;color:var(--shu);font-weight:700;letter-spacing:.14em}
+.point h3{font-size:17px;margin:2px 0 8px}
+.point p{font-size:13px;color:var(--ink-2)}
+.mini-tbl{width:100%;font-size:12px;border-collapse:collapse;margin-top:10px}
+.mini-tbl th,.mini-tbl td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.mini-tbl th{white-space:nowrap;font-family:var(--serif);width:5.5em}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.swatches .ph{aspect-ratio:1;border-radius:10px}
+.swatches span{display:block;text-align:center;font-size:11.5px;font-weight:700;margin-top:4px;font-family:var(--serif)}
+.craft{display:grid;gap:16px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.craft .ph{aspect-ratio:16/10}
+.craft-txt{padding:0 18px 22px}
+.craft-txt h3{font-size:19px;margin:4px 0 10px}
+.craft-txt p{font-size:13.5px;color:var(--ink-2);line-height:1.9}
+.craft-sign{margin-top:12px;font-family:var(--serif);font-size:14px}
+.flow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:10px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory}
+.flow li{background:#fff;border-radius:14px;padding:14px 12px;box-shadow:var(--shadow);scroll-snap-align:start;position:relative}
+.flow b{display:block;font-family:var(--serif);font-size:14px;margin:4px 0 4px}
+.flow span{font-size:11.5px;color:var(--ink-2);line-height:1.6;display:block}
+.flow .no{font-size:10px;letter-spacing:.14em;color:var(--shu);font-weight:700}
+.faq details{background:#fff;border-radius:12px;margin:8px 0;box-shadow:var(--shadow)}
+.faq summary{list-style:none;cursor:pointer;padding:14px 40px 14px 44px;font-weight:700;font-size:13.5px;position:relative;line-height:1.6}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"Q";position:absolute;left:14px;top:13px;font-family:var(--serif);color:var(--shu);font-size:17px}
+.faq summary::after{content:"+";position:absolute;right:16px;top:12px;font-size:19px;color:var(--ink-3);font-weight:400}
+.faq details[open] summary::after{content:"−"}
+.faq .a{padding:0 16px 16px 44px;font-size:13px;color:var(--ink-2);position:relative;line-height:1.85}
+.faq .a::before{content:"A";position:absolute;left:14px;top:-1px;font-family:var(--serif);color:var(--kin);font-size:17px}
+.faq-cat{font-size:13px;font-family:var(--sans);color:var(--ink-3);letter-spacing:.1em;margin:22px 0 4px}
+
+/* ---------- 商品ページ ---------- */
+.crumb{font-size:11.5px;color:var(--ink-3);padding:10px 16px;white-space:nowrap;overflow-x:auto;max-width:1160px;margin:0 auto}
+.crumb a{text-decoration:underline;text-underline-offset:2px}
+.scene-ribbon{background:var(--shu-l);color:var(--shu-d);font-size:12.5px;padding:10px 16px;display:flex;gap:8px;align-items:flex-start;line-height:1.6}
+.scene-ribbon svg{flex:none;margin-top:2px}
+.p-hero .ph{aspect-ratio:4/3;max-height:520px;width:100%}
+.p-hero-txt{padding-top:18px;padding-bottom:4px}
+.eyebrow{font-size:11.5px;letter-spacing:.14em;color:var(--shu);font-weight:700}
+.eyebrow.ai{color:var(--ai)}
+.p-hero h1{font-size:26px;margin:2px 0 4px;line-height:1.45}
+.lead{font-size:14px;color:var(--ink-2)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.badges li{font-size:11.5px;border:1px solid var(--line-2);background:#fff;border-radius:999px;padding:3px 11px}
+.from{font-family:var(--serif);font-weight:700;font-size:24px}
+.from small{font-family:var(--sans);font-size:12px;font-weight:400;color:var(--ink-3);margin-left:2px}
+.uses{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.uses li{font-size:12.5px;background:var(--paper);border-radius:8px;padding:8px 10px 8px 28px;position:relative;line-height:1.5}
+.uses li::before{content:"";position:absolute;left:11px;top:13px;width:8px;height:8px;border-radius:50%;border:2px solid var(--shu)}
+.kv-note{display:flex;gap:8px;background:var(--kin-l);border-radius:10px;padding:10px 12px;font-size:12.5px;margin-top:12px;line-height:1.65}
+.kv-note b{white-space:nowrap;color:var(--kin)}
+.set-rows{display:grid;gap:10px;margin-top:6px}
+.set-row{display:flex;gap:12px;align-items:center;background:var(--paper);border-radius:12px;padding:10px 12px}
+.set-row .mini-seal{width:30px;height:46px;flex:none}
+.set-row .diag{flex:none;width:64px;height:64px}
+.set-row b{font-family:var(--serif);font-size:15px}
+.set-row p{font-size:12px;color:var(--ink-2);line-height:1.6}
+.set-row .rec{font-size:11px;color:var(--shu);font-weight:700}
+.merits{display:grid;gap:8px;margin-top:12px}
+.merits li{display:flex;gap:10px;font-size:13px;align-items:flex-start;line-height:1.6}
+.merits li svg{color:var(--ok);flex:none;margin-top:1px}
+.steps-ind{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:999px;padding:6px;margin:22px 0 4px;box-shadow:var(--shadow);font-size:11.5px;font-weight:700}
+.steps-ind span{flex:1;text-align:center;padding:6px 2px;border-radius:999px;color:var(--ink-3);white-space:nowrap}
+.steps-ind span.on{background:var(--ink);color:#fff}
+.steps-ind span.done{color:var(--ok)}
+.step-h{display:flex;align-items:center;gap:10px;margin:32px 0 6px;font-size:19px;scroll-margin-top:70px}
+.step-h .no{font-family:var(--sans);font-size:10.5px;letter-spacing:.12em;background:var(--ink);color:#fff;border-radius:6px;padding:3px 8px;flex:none}
+.step-desc{font-size:12.5px;color:var(--ink-2);margin-bottom:12px}
+.mats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mat{background:#fff;border:2px solid transparent;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);position:relative;display:flex;flex-direction:column;transition:border-color .15s}
+.mat.on{border-color:var(--shu)}
+.mat.on::after{content:"";position:absolute;top:8px;right:8px;z-index:3;width:24px;height:24px;border-radius:50%;background:var(--shu) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/16px no-repeat}
+.mat .ph{aspect-ratio:5/3}
+.mat-body{padding:9px 11px 12px;display:flex;flex-direction:column;gap:1px}
+.mat-name{font-family:var(--serif);font-weight:700;font-size:16px;line-height:1.3}
+.mat-kana{font-size:10px;color:var(--ink-3)}
+.mat-catch{font-size:11.3px;color:var(--ink-2);line-height:1.5;margin-top:2px}
+.mat-from{font-size:13.5px;font-weight:700;margin-top:4px;font-family:var(--serif)}
+.mat-desc{font-size:12.5px;color:var(--ink-2);background:#fff;border-radius:12px;padding:12px 14px;margin-top:10px;box-shadow:var(--shadow);line-height:1.75}
+.mat-desc b{font-family:var(--serif);color:var(--ink);font-size:14px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;width:100%;text-align:left;transition:border-color .15s,background .15s}
+.opt.on{border-color:var(--shu);background:var(--shu-l)}
+.radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--line-2);flex:none;position:relative;background:#fff}
+.opt.on .radio{border-color:var(--shu)}
+.opt.on .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--shu)}
+.check{width:20px;height:20px;border-radius:5px;border:2px solid var(--line-2);flex:none;position:relative;background:#fff}
+.opt.on .check{border-color:var(--shu);background:var(--shu) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/14px no-repeat}
+.opt-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.opt-tag{font-size:10.5px;font-weight:700;color:var(--kin);letter-spacing:.04em}
+.opt-title{font-weight:700;font-size:14.5px;line-height:1.5}
+.opt-sub{font-size:11.5px;color:var(--ink-2);line-height:1.5}
+.opt-price{font-family:var(--serif);font-weight:700;font-size:17px;white-space:nowrap;text-align:right}
+.opt-price .save{display:block;font-family:var(--sans);font-size:10.5px;color:var(--shu);font-weight:700}
+.opt .ph.thumb-sm{width:48px;height:48px;border-radius:10px;flex:none}
+.sealcard .opt{gap:9px;padding:10px 11px}
+.sealcard .opt .ph.thumb-sm{width:38px;height:38px;border-radius:8px}
+.sealcard .opt-title{font-size:13.5px}
+.sealcard .opt-price{font-size:15px}
+.sizediag{background:#fff;border-radius:14px;padding:14px;margin-top:12px;box-shadow:var(--shadow)}
+.sizediag svg{width:100%;height:auto;max-height:150px}
+.matrix-wrap{margin-top:4px}
+.matrix{border-collapse:collapse;width:100%;min-width:520px;font-size:12.5px}
+.matrix th,.matrix td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center;white-space:nowrap}
+.matrix thead th{background:var(--paper-2);font-size:11px;line-height:1.4;font-weight:700}
+.matrix thead th:first-child,.matrix tbody th{position:sticky;left:0;z-index:1}
+.matrix tbody th{background:#fff;text-align:left;font-family:var(--serif);font-size:13px;padding-left:10px}
+.matrix .mx-tag{font-size:9.5px;color:var(--kin)}
+.matrix td button{width:100%;padding:7px 6px;border-radius:8px;font-weight:700;font-variant-numeric:tabular-nums}
+.matrix td button:hover{background:var(--paper)}
+.matrix td button.on{background:var(--shu);color:#fff}
+.matrix tr:last-child>*{border-bottom:0}
+.included{display:grid;gap:10px;margin-top:26px}
+.inc{border-radius:14px;padding:14px 16px}
+.inc-std{background:var(--kin-l)}
+.inc-add{background:#fff;border:1.5px dashed var(--line-2)}
+.inc h3{font-size:14.5px;margin-bottom:6px}
+.inc li{font-size:12.8px;padding:3px 0 3px 24px;position:relative;line-height:1.6}
+.inc-std li::before{content:"";position:absolute;left:3px;top:8px;width:12px;height:7px;border-left:2.4px solid var(--ok);border-bottom:2.4px solid var(--ok);transform:rotate(-45deg)}
+.inc-add li::before{content:"+";position:absolute;left:4px;top:1px;color:var(--shu);font-weight:700}
+.miniflow{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;font-size:12px;margin-top:10px}
+.miniflow span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.miniflow span.hl{background:var(--shu-l);border-color:#efc9c2;color:var(--shu-d);font-weight:700}
+.miniflow i{color:var(--ink-3);font-style:normal;font-size:11px}
+.buybar{position:sticky;bottom:0;z-index:40;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(41,35,31,.08);margin-top:26px}
+.buybar-info{flex:1;min-width:0;line-height:1.35}
+.buybar-sel{font-size:11px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.buybar-price{font-family:var(--serif);font-weight:700;font-size:20px}
+.buybar-price small{font-family:var(--sans);font-size:10.5px;color:var(--ink-3);font-weight:400;margin-left:3px}
+.buybar .btn{min-height:50px;padding:0 18px;flex:none}
+
+/* ---------- 名入れフォーム ---------- */
+.sel-sum{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:10px;box-shadow:var(--shadow);margin-top:14px}
+.sel-sum .ph{width:64px;height:64px;border-radius:10px;flex:none}
+.sel-sum div{flex:1;min-width:0;line-height:1.45}
+.sel-sum b{display:block;font-family:var(--serif);font-size:14.5px}
+.sel-sum span{display:block;font-size:11.5px;color:var(--ink-2)}
+.sel-sum .pr{font-weight:700;color:var(--ink);font-size:13px}
+.demo-fill{display:flex;align-items:center;gap:8px;width:100%;justify-content:center;margin:12px 0 0;padding:10px;border:1.5px dashed #bfae8c;border-radius:12px;font-size:12.5px;font-weight:700;color:var(--kin);background:#fffdf7}
+.fsec{background:#fff;border-radius:16px;padding:18px 16px;margin:14px 0;box-shadow:var(--shadow);scroll-margin-top:70px}
+.fsec-h{display:flex;align-items:center;gap:10px;font-size:17px;line-height:1.4}
+.fsec-h .n{width:27px;height:27px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px;font-family:var(--sans);flex:none}
+.fsec-h .opt-badge{margin-left:auto}
+.fsec-desc{font-size:12.5px;color:var(--ink-2);margin:6px 0 4px;line-height:1.7}
+.field{margin-top:16px;scroll-margin-top:90px;border-radius:12px;transition:box-shadow .3s,background .3s}
+.label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:700;font-size:13.5px;margin-bottom:7px;line-height:1.5}
+.req{font-size:10px;background:var(--shu);color:#fff;border-radius:4px;padding:1px 6px;font-weight:700;letter-spacing:.04em}
+.opt-badge{font-size:10px;background:var(--paper-2);color:var(--ink-2);border-radius:4px;padding:1px 6px;font-weight:700;font-family:var(--sans);letter-spacing:.04em}
+.inp{width:100%;min-height:50px;border:1.5px solid var(--line-2);border-radius:11px;padding:11px 13px;background:#fff;font-size:16px;line-height:1.5;-webkit-appearance:none;appearance:none}
+textarea.inp{min-height:88px;resize:vertical}
+select.inp{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238c8379' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 12px center/18px no-repeat;padding-right:38px}
+.inp:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(41,35,31,.08)}
+.inp.err-on{border-color:var(--shu);background:#fff8f6}
+.inp-eng{font-family:var(--serif);font-size:21px;font-weight:600;letter-spacing:.12em}
+.err{color:var(--shu);font-size:12px;margin-top:5px;font-weight:700}
+.err:empty{display:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1.5px solid var(--line-2);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:500;line-height:1.3;transition:background .12s,border-color .12s}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.dis{opacity:.38}
+.chip-shu.on{background:var(--shu);border-color:var(--shu)}
+.chip small{font-size:10.5px;opacity:.75;margin-left:3px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--paper-2);border-radius:11px;padding:3px;gap:3px}
+.seg button{padding:10px 4px;border-radius:9px;font-size:12.8px;font-weight:700;color:var(--ink-2);text-align:center;line-height:1.3}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.modes{margin-bottom:8px}
+.modes .chip{padding:7px 12px;font-size:12.5px}
+.engrave{background:var(--paper);border:1px dashed var(--line-2);border-radius:12px;padding:12px;margin-top:10px}
+.engrave-line{font-size:13px;color:var(--ink-2);line-height:1.6;word-break:break-all}
+.engrave-line b{font-family:var(--serif);font-size:18px;color:var(--ink);letter-spacing:.08em}
+.charbox{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.charbox span{width:46px;height:46px;border:1.5px solid var(--shu);border-radius:7px;display:grid;place-items:center;font-family:var(--serif);font-size:28px;font-weight:600;background:#fff;color:var(--shu-d);line-height:1}
+.charbox span.hl{background:#fff3c4;border-color:#d9a400}
+.charbox.lg span{width:56px;height:56px;font-size:34px}
+.charbox.sm span{width:34px;height:34px;font-size:20px}
+.itai{margin-top:10px}
+.itai p{font-size:11.5px;color:var(--ink-2);margin-bottom:6px}
+.itai .chip{font-size:12.5px;padding:5px 11px;border-color:#e2c56b;background:#fffbea}
+.itai .chip b{font-family:var(--serif);font-size:16px}
+.luck-or{font-size:11px;color:var(--ink-3);margin:10px 0 6px;display:flex;align-items:center;gap:8px}
+.luck-or::before,.luck-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.luck-count{font-size:11.5px;color:var(--ink-3);margin-top:8px}
+.luck-count b{color:var(--shu)}
+.chip.auto{width:100%;text-align:center;padding:10px}
+.buyer-note{display:flex;gap:8px;background:var(--ai-l);color:var(--ai);border-radius:10px;padding:10px 12px;font-size:12px;margin-top:16px;line-height:1.65}
+.buyer-note svg{flex:none;margin-top:1px}
+.sealcard{border:1.5px solid var(--line);border-radius:14px;margin:14px 0 4px;overflow:hidden}
+.sealcard-h{display:flex;align-items:center;gap:10px;background:var(--paper-2);padding:11px 14px}
+.sealcard-h b{font-family:var(--serif);font-size:16px}
+.sealcard-h>span:last-child{font-size:12px;color:var(--ink-2);margin-left:auto}
+.sealno{width:25px;height:25px;border-radius:50%;background:var(--shu);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12.5px;flex:none;font-family:var(--sans)}
+.sealcard-b{padding:0 14px 16px}
+.sub-label{font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:.06em;margin:18px 0 6px;padding-top:14px;border-top:1px dashed var(--line)}
+.inc-mini{background:var(--kin-l);border-radius:12px;padding:10px 12px;font-size:12.5px;margin:12px 0 4px;line-height:1.7}
+.inc-mini b{color:var(--kin)}
+.switch-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line-2);background:#fff}
+.switch-row.on{border-color:var(--shu);background:var(--shu-l)}
+.switch-row b{display:block;font-size:14px}
+.switch-row small{display:block;font-size:11.5px;color:var(--ink-2)}
+.switch{width:44px;height:26px;border-radius:13px;background:var(--line-2);position:relative;flex:none;transition:background .15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+.on>.switch{background:var(--shu)}
+.on>.switch::after{left:21px}
+.co-preview{background:var(--paper);border-radius:12px;padding:12px;margin-top:10px;display:flex;gap:12px;align-items:center}
+.co-preview .diag{flex:none}
+.co-lines{flex:1;min-width:0;font-size:12.5px;line-height:1.7;word-break:break-all}
+.co-lines b{font-family:var(--serif);font-size:15px}
+.diag-note{font-size:10.5px;color:var(--ink-3);margin-top:4px}
+.co-name{font-family:var(--serif);font-size:18px;font-weight:700;letter-spacing:.06em}
+.pricebox h3{font-size:16px;margin-bottom:8px}
+.pricebox dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:12.8px}
+.pricebox dt{color:var(--ink-2)}
+.pricebox dd{text-align:right;font-variant-numeric:tabular-nums}
+.price-total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.price-total b{font-family:var(--serif);font-size:23px}
+.pulse{animation:pulse 2.4s ease}
+@keyframes pulse{0%,60%{background:#fff3c4;box-shadow:0 0 0 8px #fff3c4}100%{background:transparent;box-shadow:0 0 0 8px transparent}}
+.edit-note{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--ai-l);color:var(--ai);border-radius:12px;padding:10px 12px;font-size:12.5px;margin-top:12px;line-height:1.6}
+.edit-note button{font-weight:700;text-decoration:underline;white-space:nowrap;font-size:12px}
+
+/* ---------- 確認・カート・受注で共通の表示 ---------- */
+.who{background:var(--paper);border-radius:12px;padding:10px 12px;font-size:12.8px;line-height:1.7;margin:10px 0}
+.who b{font-family:var(--serif);font-size:15px}
+.who .k{color:var(--ink-3);font-size:11.5px;margin-right:4px}
+.sealblk{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;margin:10px 0}
+.sealblk-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.sealblk-h b{font-family:var(--serif);font-size:16px}
+.sealblk-h span:last-child{font-size:12px;color:var(--ink-2)}
+.engr{display:flex;flex-direction:column;background:var(--shu-l);border-radius:10px;padding:8px 12px;margin:6px 0}
+.engr-k{font-size:11px;color:var(--shu-d);font-weight:700}
+.engr-v{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.1em;line-height:1.45;word-break:break-all}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12.5px;margin-top:6px;line-height:1.6}
+.kv dt{color:var(--ink-3);white-space:nowrap}
+.kv dd{word-break:break-all}
+.extras{font-size:12.5px;margin-top:6px}
+.extras .kv{background:var(--paper);border-radius:12px;padding:10px 12px}
+.hist{background:#fffbea;border:1px solid #f0dd95;border-radius:10px;padding:8px 12px;font-size:12px;margin-top:10px;line-height:1.7}
+.hist b{font-family:var(--serif)}
+.cf-lead{font-size:12.8px;color:var(--ink-2);background:var(--kin-l);border-radius:12px;padding:10px 12px;line-height:1.7}
+.cf-seal{border:1.5px solid var(--line);border-radius:16px;padding:14px;background:#fff;margin:12px 0}
+.cf-eng{background:var(--shu-l);border-radius:12px;padding:12px;margin:8px 0}
+.cf-eng .engrave-line{color:var(--shu-d)}
+.cf-eng .engrave-line b{font-size:20px}
+.cf-seal .btn{margin-top:10px;flex-wrap:wrap}
+.cf-seal .btn small{font-size:10.5px;color:var(--ink-3);font-weight:500}
+.page-h{font-size:24px;margin:18px 0 6px;display:flex;align-items:baseline;gap:10px}
+.page-h small{font-family:var(--sans);font-size:13px;color:var(--ink-3);font-weight:400}
+.ck-steps{display:flex;gap:4px;margin-top:16px}
+.ck-steps span{flex:1;text-align:center;font-size:11px;font-weight:700;padding:7px 2px;border-bottom:3px solid var(--line);color:var(--ink-3)}
+.ck-steps span.on{border-color:var(--shu);color:var(--shu)}
+.ck-steps span.done{border-color:var(--ink-3);color:var(--ink-2)}
+.citem{background:#fff;border-radius:18px;padding:14px;box-shadow:var(--shadow);margin:14px 0;transition:box-shadow .4s}
+.citem.flash{box-shadow:0 0 0 3px #f0c419,var(--shadow)}
+.citem-h{display:flex;gap:12px;align-items:center}
+.citem-h .ph{width:64px;height:64px;border-radius:12px;flex:none}
+.citem-t{flex:1;min-width:0;line-height:1.45}
+.citem-t b{display:block;font-family:var(--serif);font-size:15px}
+.citem-t span{font-size:11.5px;color:var(--ink-2)}
+.citem-p{font-family:var(--serif);font-size:17px;white-space:nowrap}
+.citem-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.citem-act .btn{flex:1 1 auto}
+.store-view{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
+.store-view summary{font-size:12px;color:var(--kin);font-weight:700;cursor:pointer;padding:4px 0}
+pre.otext{white-space:pre-wrap;word-break:break-all;font-family:"BIZ UDGothic","Noto Sans JP",monospace;font-size:12px;line-height:1.75;background:#f7f5f0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;color:var(--ink)}
+.totals dl{display:grid;grid-template-columns:1fr auto;gap:6px;font-size:13.5px}
+.totals dd{text-align:right}
+.totals .grand{border-top:1px solid var(--line);padding-top:10px;margin-top:4px;font-weight:700}
+.totals .grand dd{font-family:var(--serif);font-size:22px}
+.free-hint{font-size:12px;color:var(--shu);margin-top:8px;font-weight:700}
+.empty{text-align:center;padding:50px 10px 30px;display:grid;gap:12px;justify-items:center}
+.empty h1{font-size:21px}
+.empty p{font-size:13px;color:var(--ink-2)}
+.radio-row{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1.5px solid var(--line-2);border-radius:12px;margin-top:8px;font-size:14px;cursor:pointer;background:#fff}
+.radio-row:has(input:checked){border-color:var(--shu);background:var(--shu-l)}
+.radio-row input{accent-color:var(--shu);width:18px;height:18px}
+.radio-row small{color:var(--ink-3);font-size:11.5px;margin-left:auto}
+.ck-item{border-bottom:1px solid var(--line);padding:10px 0;font-size:12.5px;line-height:1.7}
+.ck-item:last-child{border-bottom:0}
+.ck-item b{font-family:var(--serif);font-size:14px}
+.ck-item ul{margin-top:2px}
+.ck-item li{color:var(--ink-2)}
+.done{text-align:center;padding-top:30px}
+.done-mark{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;margin:0 auto 12px}
+.done-mark svg{width:32px;height:32px}
+.done h1{font-size:22px}
+.done .box{text-align:left}
+.done .btn{margin-top:10px}
+.flow-list{counter-reset:f;font-size:13px}
+.flow-list li{counter-increment:f;position:relative;padding:7px 0 7px 32px;line-height:1.6}
+.flow-list li::before{content:counter(f);position:absolute;left:0;top:7px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+
+/* ---------- 受注管理（店舗側） ---------- */
+.adm{background:#eef1f4;min-height:100%;font-family:var(--sans);padding-bottom:60px}
+.adm h2,.adm h3,.adm h4{font-family:var(--sans);letter-spacing:.02em}
+.adm-bar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;background:#1f2a37;color:#fff;padding:12px 14px;font-size:14px}
+.adm-bar a{font-size:12px;color:#c9d4df}
+.adm-tag{margin-left:auto;font-size:10.5px;background:#f0c419;color:#3a2f00;font-weight:700;border-radius:4px;padding:2px 8px}
+.adm-in{padding:12px;max-width:1160px;margin:0 auto}
+.adm-list{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.adm-oi{flex:none;width:210px;background:#fff;border-radius:10px;padding:10px 12px;font-size:11.5px;display:flex;flex-direction:column;gap:1px;border:2px solid transparent;line-height:1.5}
+.adm-oi.on{border-color:#3b5bdb}
+.adm-oi b{font-size:13px}
+.adm-oi span{color:#5f6b78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-oi .new{color:#d9480f;font-weight:700}
+.adm-detail{background:#fff;border-radius:12px;padding:14px;margin-top:10px}
+.adm-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #e3e7ec;padding-bottom:10px}
+.adm-h h2{font-size:18px}
+.adm-h time{font-size:12px;color:#5f6b78;margin-left:auto}
+.st{font-size:11px;font-weight:700;border-radius:999px;padding:2px 10px;background:#e7f5ff;color:#1864ab}
+.st-y{background:#fff4e6;color:#d9480f}
+.adm-cards{display:grid;gap:8px;margin-top:12px}
+.adm-card{background:#f6f8fa;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.7}
+.adm-card h4{font-size:11.5px;color:#5f6b78;margin-bottom:2px}
+.flag-s{display:inline-block;font-size:10.5px;font-weight:700;color:#d9480f;background:#fff4e6;border-radius:4px;padding:1px 6px;margin-top:4px}
+.adm-item{border:1px solid #e3e7ec;border-radius:12px;padding:12px;margin-top:14px}
+.adm-item-h{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.adm-item-h .ix{font-size:11px;font-weight:700;color:#fff;background:#3b5bdb;border-radius:4px;padding:2px 7px}
+.adm-item-h b{font-size:14.5px;flex:1;min-width:60%}
+.adm-item-h .pr{font-weight:700}
+.adm-item-h small{display:block;width:100%;font-size:12px;color:#5f6b78}
+.adm-seals{display:grid;gap:10px;margin-top:10px}
+.adm-seal{border:1px solid #dbe1e8;border-left:5px solid var(--shu);border-radius:10px;padding:10px 12px;background:#fff}
+.adm-seal-h{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700}
+.adm-seal-h .sealno{width:22px;height:22px;font-size:11.5px}
+.adm-seal-h>span:last-child{font-weight:400;color:#5f6b78;font-size:12px;margin-left:auto}
+.adm-eng{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:.1em;margin:6px 0 4px;line-height:1.4;word-break:break-all}
+.adm-eng small{display:block;font-family:var(--sans);font-size:10.5px;color:#5f6b78;font-weight:700;letter-spacing:.04em}
+.adm .kv{font-size:12px}
+.adm-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#printArea{display:none}
+
+/* ---------- 読み物ページ ---------- */
+.doc h1{font-size:24px;margin:16px 0 8px}
+.doc h2{font-size:18px;margin:30px 0 10px;padding-left:12px;border-left:4px solid var(--shu);scroll-margin-top:70px}
+.doc h3{font-size:15px;margin:18px 0 6px}
+.doc p,.doc li{font-size:13.5px;color:var(--ink-2);line-height:1.9}
+.doc ol.num{list-style:decimal;padding-left:1.4em}
+.doc ul.dot{list-style:disc;padding-left:1.4em}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.toc button{font-size:12px;border:1px solid var(--line-2);background:#fff;border-radius:999px;padding:6px 12px}
+.law th{width:34%;background:#fcfaf6}
+.sample{display:inline-block;font-size:10.5px;background:var(--kin-l);color:var(--kin);border-radius:4px;padding:1px 7px;font-weight:700;margin-left:6px;vertical-align:2px;font-family:var(--sans);letter-spacing:.04em}
+
+/* ---------- 制作概要 ---------- */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin-top:6px}
+.tabs button{flex:none;font-size:12.5px;font-weight:700;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid var(--line-2)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tree{font-size:13px}
+.tree>li{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);margin:10px 0}
+.tree>li>b{font-family:var(--serif);font-size:15px;display:flex;gap:8px;align-items:center}
+.tree ul{margin-top:6px;display:grid;gap:4px}
+.tree ul a{display:flex;gap:8px;align-items:center;padding:6px 10px;border-radius:8px;background:var(--paper)}
+.tree ul a .no{font-size:10.5px;color:var(--ink-3);width:18px}
+.tree ul a em{font-style:normal;font-size:10.5px;color:var(--ink-3);margin-left:auto}
+.flows{display:grid;gap:12px}
+.flowcol{background:#fff;border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.flowcol h3{font-size:15px;margin-bottom:8px}
+.fl{display:grid;gap:0}
+.fl li{position:relative;background:var(--paper);border-radius:10px;padding:8px 12px;font-size:12.5px;line-height:1.55;margin-bottom:16px}
+.fl li:not(:last-child)::after{content:"";position:absolute;left:50%;bottom:-13px;border:6px solid transparent;border-top:7px solid var(--line-2);transform:translateX(-50%)}
+.fl li b{display:block;font-size:13px}
+.fl li.key{background:var(--shu-l);color:var(--shu-d)}
+.fl li.store{background:#e7f5ff;color:#1864ab}
+.var-tbl td,.var-tbl th{font-size:12px;white-space:nowrap}
+.var-tbl td.wrap{white-space:normal;min-width:17em}
+.impl th{white-space:normal!important;min-width:11em}
+.impl td:nth-child(2){white-space:nowrap}
+.lvl{font-size:10.5px;font-weight:700;border-radius:4px;padding:1px 6px;white-space:nowrap}
+.lvl-std{background:#ebfbee;color:#2b8a3e}
+.lvl-velo{background:#fff4e6;color:#d9480f}
+.lvl-ed{background:#e7f5ff;color:#1864ab}
+.sched li{display:grid;grid-template-columns:86px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.6}
+.sched li b{font-family:var(--serif);font-size:13px;white-space:nowrap}
+
+/* ---------- モーダル・トースト ---------- */
+.ovl{position:fixed;inset:0;z-index:300;background:rgba(20,16,12,.52);display:flex;align-items:flex-end;justify-content:center;animation:fade .18s ease}
+.sheet{background:var(--paper);width:100%;max-width:640px;max-height:92%;display:flex;flex-direction:column;border-radius:22px 22px 0 0;animation:up .24s ease;overflow:hidden}
+.sheet-h{display:flex;align-items:center;gap:8px;padding:14px 10px 12px 18px;border-bottom:1px solid var(--line);background:var(--paper);flex:none}
+.sheet-h h3{font-size:17px;flex:1}
+.sheet-b{padding:14px 16px 20px;overflow-y:auto;flex:1;overscroll-behavior:contain}
+.sheet-f{background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px;flex:none}
+.ovl.drawer{justify-content:flex-end;align-items:stretch}
+.ovl.drawer .sheet{max-width:330px;max-height:100%;height:100%;border-radius:0;animation:left .22s ease}
+.drawer-nav h4{font-family:var(--sans);font-size:11px;letter-spacing:.14em;color:var(--ink-3);margin:16px 0 4px}
+.drawer-nav a{display:flex;justify-content:space-between;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.toast{position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:500;background:rgba(41,35,31,.95);color:#fff;padding:11px 18px;border-radius:14px;font-size:13px;line-height:1.55;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:fade .2s;width:max-content;max-width:88%;text-align:center}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes left{from{transform:translateX(40px)}to{transform:none}}
+
+/* ---------- 幅に応じたレイアウト（コンテナクエリ） ---------- */
+@container app (min-width:640px){
+  .pgrid{grid-template-columns:repeat(3,1fr)}
+  .scenes{grid-template-columns:repeat(3,1fr)}
+  .points{grid-template-columns:repeat(3,1fr)}
+  .mats{grid-template-columns:repeat(4,1fr)}
+  .uses{grid-template-columns:repeat(4,1fr)}
+  .included{grid-template-columns:1fr 1fr}
+  .adm-cards{grid-template-columns:repeat(3,1fr)}
+  .adm-seals{grid-template-columns:repeat(2,1fr)}
+  .flows{grid-template-columns:repeat(2,1fr)}
+  .ovl{align-items:center}
+  .sheet{border-radius:22px;max-height:88%}
+  .hero{min-height:560px}
+  .hero h1{font-size:44px}
+  .quick{max-width:760px;margin:-40px auto 0}
+  .craft{grid-template-columns:1.1fr 1fr;align-items:center}
+  .craft-txt{padding:24px}
+  .ftr-links{grid-template-columns:repeat(4,auto);justify-content:start}
+}
+@container app (min-width:960px){
+  .pgrid{grid-template-columns:repeat(4,1fr)}
+  .hdr-nav{display:flex}
+  .hdr-act{margin-left:8px}
+  .adm-seals{grid-template-columns:repeat(3,1fr)}
+  .flows{grid-template-columns:repeat(4,1fr)}
+  .p-hero{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;max-width:1160px;margin:0 auto;gap:10px}
+  .p-hero .ph{border-radius:20px;margin-left:16px}
+  .p-hero-txt{padding:20px 24px}
+}
+
+/* ---------- 印刷（彫刻作業指示書） ---------- */
+@media print{
+  body,body.frame{height:auto!important;overflow:visible!important;background:#fff!important}
+  #stage,#protoFab,#layer,.toast{display:none!important}
+  #printArea{display:block!important;font-family:var(--sans);color:#000}
+  .ps{border:1.5px solid #000;border-radius:6px;padding:12px 14px;margin:0 0 12px;page-break-inside:avoid}
+  .ps h2{font-size:14px;font-family:var(--sans);margin-bottom:6px}
+  .ps .eng{font-family:var(--serif);font-size:30px;font-weight:700;letter-spacing:.14em;border:1px dashed #999;padding:6px 10px;margin:6px 0}
+  .ps table{width:100%;border-collapse:collapse;font-size:11.5px}
+  .ps th,.ps td{border:1px solid #bbb;padding:4px 6px;text-align:left}
+  .ps th{width:22%;background:#f3f3f3}
+  .ps .chk{margin-top:8px;font-size:12px;letter-spacing:.06em}
+  .ps-head{font-size:12px;margin-bottom:10px}
+}
+
+</style>
+</head>
+<body>
+<div id="stage">
+  <aside id="protoPanel" aria-label="プロトタイプの案内"></aside>
+  <div id="device">
+    <div id="scroller">
+      <div class="notice">一級印章彫刻技能士が一本ずつ彫刻｜税込11,000円以上で送料無料</div>
+      <header class="hdr"><div class="hdr-in">
+        <a class="logo" href="#/" aria-label="ショップトップへ"><span id="logoMark"></span><span><span class="logo-name" id="shopName"></span><span class="logo-sub" id="shopSub"></span></span></a>
+        <nav class="hdr-nav" aria-label="メインメニュー"><a href="#/?s=personal">個人の印鑑</a><a href="#/?s=company">会社の印鑑</a><a href="#/?s=scene">お祝いから選ぶ</a><a href="#/guide">ご利用ガイド</a></nav>
+        <div class="hdr-act"><a class="icon-btn" href="#/cart" aria-label="カート"><span id="icoCart"></span><span class="cart-badge" id="cartBadge" hidden>0</span></a><button type="button" class="icon-btn" data-act="menu" aria-label="メニューを開く"><span id="icoMenu"></span></button></div>
+      </div></header>
+      <main id="view"></main>
+      <footer class="ftr"><div class="wrap">
+        <a class="logo" href="#/"><span id="logoMark2"></span><span><span class="logo-name js-shopname"></span><span class="logo-sub">一級印章彫刻技能士の印鑑専門店</span></span></a>
+        <nav class="ftr-links" aria-label="フッターメニュー"><a href="#/?s=personal">個人の印鑑</a><a href="#/?s=company">会社の印鑑</a><a href="#/?s=scene">お祝いから選ぶ</a><a href="#/guide">ご利用ガイド・よくある質問</a><a href="#/tokushoho">特定商取引法に基づく表記</a><a href="#/privacy">プライバシーポリシー</a><a href="#/">公式サイトへ戻る</a><a href="#/overview">制作概要（資料）</a></nav>
+        <p>［所在地］／［電話番号］／受付 平日10:00〜17:00</p>
+        <small>© <span class="js-shopname"></span>　Prototype for proposal</small>
+      </div></footer>
+    </div>
+    <div id="layer"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+</div>
+<button type="button" id="protoFab" data-act="protoOpen" aria-label="プロトタイプの案内を開く">試作<br>案内</button>
+<div id="printArea"></div>
+<script>
+'use strict';
+/* =========================================================
+   店舗・商品データ（プロトタイプ用のサンプル値）
+   ※価格・文言はすべて仮。貴店の商品データに差し替えます。
+   ========================================================= */
+const SHOP = { name: '〇〇印房', sub: '一級印章彫刻技能士の印鑑専門店', freeShip: 11000, ship: 660, cod: 330 };
+
+const MAT_ORDER = ['tsuge', 'kuro', 'shima', 'shiro'];
+const MAT = {
+  tsuge: { name: '本柘', kana: 'ほんつげ', img: 'IMG-MAT-TSUGE',
+    catch: '木の温もりと、手になじむ軽さ',
+    desc: 'きめが細かく粘りのある柘植（つげ）の木。やさしい色合いで、はじめての一本やお子さまへの贈り物にも選ばれています。',
+    look: '明るい黄褐色・細やかな木目', dur: 3, ink: 4, feel: '軽く、やわらかな手ざわり', price: 'お求めやすい', best: 'はじめての一本・お子さまへの贈り物' },
+  kuro: { name: '黒水牛', kana: 'くろすいぎゅう', img: 'IMG-MAT-KURO',
+    catch: '深い黒の艶。迷ったらこの一本',
+    desc: '水牛の角を磨き上げた、しっとりと深い黒。適度な粘りで欠けにくく、朱肉のなじみも良い、もっとも定番の素材です。',
+    look: '漆黒・しっとりした艶', dur: 4, ink: 5, feel: 'ほどよい重み', price: '標準', best: '実印・銀行印の定番として' },
+  shima: { name: '縞水牛', kana: 'しますいぎゅう', img: 'IMG-MAT-SHIMA',
+    catch: '一本ごとに違う、縞模様の個性',
+    desc: '乳白色に黒や飴色の縞が入る天然の模様。同じ柄は二つとなく、「自分だけの一本」を求める方に選ばれています。',
+    look: '乳白色に天然の縞模様', dur: 4, ink: 5, feel: 'ほどよい重み', price: 'やや高め', best: '個性を大切にしたい方・記念の一本' },
+  shiro: { name: '白水牛', kana: 'しろすいぎゅう', img: 'IMG-MAT-SHIRO',
+    catch: '飴色がかった、気品ある白',
+    desc: '縞の少ない部分だけを選んだ、透明感のある乳白色。希少で上品な艶があり、一生ものの贈り物にふさわしい素材です。',
+    look: '透明感のある乳白色', dur: 4, ink: 5, feel: 'ほどよい重み・なめらか', price: '高級', best: '結婚・就職など特別な贈り物' }
+};
+
+/* 印鑑の種類（用途）。price は素材ごとに sizes と同じ並び */
+const SEAL = {
+  jitsuin: { name: '実印', short: '実印', cat: 'p', shape: 'round', def: 1, reg: '市区町村役場',
+    lead: '住民登録のある市区町村に登録し、「本人の印鑑」であることを公的に証明できる一本です。',
+    uses: ['不動産の購入・登記', '自動車の購入・登録', '遺産相続の手続き', 'ローン・公正証書の契約'],
+    sizes: [13.5, 15, 16.5, 18], tags: ['女性におすすめ', '男女ともに人気', '男性におすすめ', '大きめ・格調'],
+    price: { tsuge: [12800, 14800, 16800, 19800], kuro: [16800, 19800, 23800, 28800], shima: [22800, 26800, 31800, 38800], shiro: [28800, 33800, 39800, 48800] },
+    rec: 'full', recNote: '実印はフルネームで作るのが一般的です。', face: 'フルネームを縦書きで彫るのが一般的' },
+  ginkou: { name: '銀行印', short: '銀行印', cat: 'p', shape: 'round', def: 2, reg: '金融機関',
+    lead: '金融機関に届け出て、口座の開設や窓口でのお金の手続きに使う一本です。',
+    uses: ['口座の開設', '窓口での出金・各種変更', 'クレジットカードの申込', '保険の契約'],
+    sizes: [10.5, 12, 13.5, 15], tags: ['コンパクト', '女性におすすめ', '男女ともに人気', '男性におすすめ'],
+    price: { tsuge: [7800, 8800, 9800, 11800], kuro: [9800, 11800, 13800, 16800], shima: [12800, 14800, 17800, 21800], shiro: [16800, 19800, 22800, 26800] },
+    rec: 'mei', recNote: '姓のみ、または名のみが一般的。女性は姓が変わっても使い続けられる「名のみ」が人気です。', face: '姓のみ／名のみ（横書きも人気）' },
+  mitome: { name: '認印・仕事印', short: '認印', cat: 'p', shape: 'round', def: 1, reg: '届け出不要',
+    lead: '宅配便の受け取りや回覧板、職場の書類など、毎日の暮らしと仕事で使う一本です。',
+    uses: ['郵便・宅配便の受け取り', '回覧板・学校の書類', '職場の書類・決裁', '認印で足りる役所の届出'],
+    sizes: [10.5, 12, 13.5], tags: ['女性におすすめ', '男女ともに人気', '男性におすすめ'],
+    price: { tsuge: [6800, 7800, 8800], kuro: [8800, 9800, 11800], shima: [10800, 12800, 14800], shiro: [13800, 16800, 19800] },
+    rec: 'sei', recNote: '認印は姓のみで作るのが一般的です。', face: '姓のみ' },
+  c_jitsuin: { name: '会社実印（代表者印）', short: '会社実印', cat: 'c', shape: 'round', def: 1, reg: '法務局',
+    lead: '法務局に届け出る会社の実印です。設立登記や重要な契約など、会社としての意思表示に使います。',
+    uses: ['会社設立の登記', '重要な契約書', '不動産の売買', '官公庁への届出'],
+    sizes: [16.5, 18, 21], tags: ['コンパクト', 'もっとも一般的', '存在感のある大きさ'],
+    price: { tsuge: [19800, 22800, 27800], kuro: [26800, 29800, 36800], shima: [34800, 39800, 48800], shiro: [42800, 48800, 59800] },
+    face: '二重枠：外側に会社名、中央に役職名', centerOpts: ['代表取締役印', '代表者印', '代表社員印', '代表理事印', '理事長印'], centerDef: '代表取締役印' },
+  c_ginkou: { name: '会社銀行印', short: '銀行印', cat: 'c', shape: 'round', def: 0, reg: '金融機関',
+    lead: '法人口座の開設や、手形・小切手の振り出しなど、会社のお金の手続きに使う一本です。',
+    uses: ['法人口座の開設', '手形・小切手の振出', '口座の各種手続き', '融資・借入の契約'],
+    sizes: [16.5, 18], tags: ['もっとも一般的', '大きめ'],
+    price: { tsuge: [17800, 19800], kuro: [23800, 26800], shima: [30800, 34800], shiro: [37800, 42800] },
+    face: '二重枠：外側に会社名、中央に「銀行之印」', centerOpts: ['銀行之印', '銀行印'], centerDef: '銀行之印' },
+  c_kaku: { name: '会社角印', short: '角印', cat: 'c', shape: 'square', def: 0, reg: '届け出不要',
+    lead: '請求書や見積書、領収書などに押す「会社の認印」。会社名を四角い印面に配置して彫ります。',
+    uses: ['請求書・見積書', '領収書・納品書', '社外への通知文書', '各種証明書'],
+    sizes: [21, 24], tags: ['もっとも一般的', '大きめ'],
+    price: { tsuge: [22800, 26800], kuro: [32800, 38800], shima: [42800, 49800], shiro: [52800, 59800] },
+    face: '会社名＋「之印」を四角く配置' },
+  c_mitome: { name: '会社認印', short: '認印', cat: 'c', shape: 'round', def: 0, reg: '届け出不要',
+    lead: '社内の書類や郵便物の受け取り、部署での確認など、日々の事務に使う会社の認印です。',
+    uses: ['社内書類・稟議', '郵便物・荷物の受領', '部署ごとの確認印', '日常の事務手続き'],
+    sizes: [13.5, 15], tags: ['もっとも一般的', '大きめ'],
+    price: { tsuge: [11800, 13800], kuro: [14800, 16800], shima: [18800, 21800], shiro: [23800, 26800] },
+    face: '外側に会社名、中央に「之印」や部署名', centerOpts: ['之印', '認印', '経理部', '総務部'], centerDef: '之印' }
+};
+
+/* 商品（14商品）。t: p1=個人単品 p2=個人セット c1=法人単品 c2=法人セット */
+const PRODUCTS = [
+  { id: 'jitsuin', t: 'p1', seals: ['jitsuin'], title: '実印', art: 'kuro', img: 'IMG-P-JITSUIN',
+    sub: '人生の大切な契約を、一生ものの一本で。' },
+  { id: 'ginkou', t: 'p1', seals: ['ginkou'], title: '銀行印', art: 'shima', img: 'IMG-P-GINKOU',
+    sub: '大切なお金と暮らしを守る、信頼の一本。' },
+  { id: 'mitome', t: 'p1', seals: ['mitome'], title: '認印・仕事印', art: 'tsuge', img: 'IMG-P-MITOME',
+    sub: '毎日気持ちよく押せる、手になじむ一本。' },
+  { id: 'set-jg', t: 'p2', seals: ['jitsuin', 'ginkou'], title: '実印＋銀行印セット', art: 'kuro', img: 'IMG-P-SET-JG', flag: '人気',
+    sub: '就職・結婚・新生活に。大人の手続きに欠かせない二本。', disc: 0.9,
+    combos: [[13.5, 12], [15, 13.5], [16.5, 13.5], [18, 15]], tags: ['女性におすすめ', '男女ともに人気', '男性におすすめ', '大きめ・格調'] },
+  { id: 'set-gm', t: 'p2', seals: ['ginkou', 'mitome'], title: '銀行印＋認印セット', art: 'tsuge', img: 'IMG-P-SET-GM',
+    sub: 'はじめての口座づくりと、毎日の受け取りに。', disc: 0.9,
+    combos: [[12, 10.5], [13.5, 12], [15, 12], [15, 13.5]], tags: ['女性におすすめ', '男女ともに人気', '男性におすすめ', '大きめ'] },
+  { id: 'set-jm', t: 'p2', seals: ['jitsuin', 'mitome'], title: '実印＋認印セット', art: 'shiro', img: 'IMG-P-SET-JM',
+    sub: '大切な契約用と普段使いを、同じ素材でそろえて。', disc: 0.9,
+    combos: [[13.5, 10.5], [15, 12], [16.5, 12], [18, 13.5]], tags: ['女性におすすめ', '男女ともに人気', '男性におすすめ', '大きめ・格調'] },
+  { id: 'set-jgm', t: 'p2', seals: ['jitsuin', 'ginkou', 'mitome'], title: '実印＋銀行印＋認印 3本セット', art: 'kuro', img: 'IMG-P-SET-JGM', flag: 'いちばん人気',
+    sub: '社会に出る節目に。必要な三本を一度にそろえるセット。', disc: 0.85,
+    combos: [[13.5, 12, 10.5], [15, 13.5, 12], [16.5, 13.5, 12], [18, 15, 13.5]], tags: ['女性におすすめ', '男女ともに人気', '男性におすすめ', '大きめ・格調'] },
+  { id: 'c-jitsuin', t: 'c1', seals: ['c_jitsuin'], title: '会社実印（代表者印）', art: 'kuro', img: 'IMG-C-JITSUIN',
+    sub: '会社の顔となる、登記のための一本。' },
+  { id: 'c-ginkou', t: 'c1', seals: ['c_ginkou'], title: '会社銀行印', art: 'shima', img: 'IMG-C-GINKOU',
+    sub: '法人口座と取引を守る、信頼の一本。' },
+  { id: 'c-kaku', t: 'c1', seals: ['c_kaku'], title: '会社角印', art: 'tsuge', img: 'IMG-C-KAKU',
+    sub: '請求書・見積書に押す、会社の認印。' },
+  { id: 'c-mitome', t: 'c1', seals: ['c_mitome'], title: '会社認印', art: 'tsuge', img: 'IMG-C-MITOME',
+    sub: '社内書類や日々の受領に使う一本。' },
+  { id: 'c-set-jg', t: 'c2', seals: ['c_jitsuin', 'c_ginkou'], title: '会社実印＋銀行印セット', art: 'kuro', img: 'IMG-C-SET-JG',
+    sub: '設立登記と法人口座の開設に必要な二本。', disc: 0.9,
+    combos: [[18, 16.5], [18, 18], [21, 18]], tags: ['標準・もっとも一般的', '大きめ', '重厚・事業拡大に'] },
+  { id: 'c-set-jk', t: 'c2', seals: ['c_jitsuin', 'c_kaku'], title: '会社実印＋角印セット', art: 'kuro', img: 'IMG-C-SET-JK',
+    sub: '登記用の実印と、請求書に押す角印をそろえて。', disc: 0.9,
+    combos: [[18, 21], [18, 24], [21, 24]], tags: ['標準・もっとも一般的', '大きめ', '重厚・事業拡大に'] },
+  { id: 'c-set-jgk', t: 'c2', seals: ['c_jitsuin', 'c_ginkou', 'c_kaku'], title: '会社実印＋銀行印＋角印 3本セット', art: 'kuro', img: 'IMG-C-SET-JGK', flag: '設立準備に',
+    sub: '会社設立に必要な三本を、まとめてそろえる。', disc: 0.85,
+    combos: [[18, 16.5, 21], [18, 18, 24], [21, 18, 24]], tags: ['標準・もっとも一般的', '大きめ', '重厚・事業拡大に'] }
+];
+
+/* ケース：std は標準で付属（無料）、それ以外は追加で選べる有料オプション */
+const CASES = {
+  p: [
+    { key: 'std', name: 'スタンダードケース', note: '朱肉付き・標準でお付けします', price: 0, colors: ['黒', '赤', '紺'] },
+    { key: 'leather', name: '本革ケース', note: '朱肉付き・使うほど手になじむ牛革', price: 2200, colors: ['黒', '焦茶', '赤'] },
+    { key: 'chirimen', name: 'ちりめん和柄ケース', note: '朱肉付き・贈り物に人気の和柄', price: 1650, colors: ['桜', '藍', '若草'] },
+    { key: 'kokutan', name: '黒檀調 高級ケース', note: '朱肉付き・重厚な木目の印箱', price: 3300, colors: ['黒檀'] }
+  ],
+  c: [
+    { key: 'std', name: '会社印スタンダードケース', note: '朱肉付き・標準でお付けします', price: 0, colors: ['黒', '紺'] },
+    { key: 'leather', name: '本革ケース（会社印用）', note: '朱肉付き・上質な牛革', price: 2750, colors: ['黒', '焦茶'] },
+    { key: 'kokutan', name: '黒檀調 高級ケース（会社印用）', note: '朱肉付き・重厚な木目の印箱', price: 3850, colors: ['黒檀'] }
+  ]
+};
+const CASE_IMG = { std: 'IMG-CASE-STD', leather: 'IMG-CASE-LEATHER', chirimen: 'IMG-CASE-CHIRIMEN', kokutan: 'IMG-CASE-KOKUTAN' };
+
+const ADDONS = {
+  p: [
+    { key: 'shuniku', name: '高級練朱肉（桐箱入り）', note: 'ケースの朱肉とは別に、ご自宅用の朱肉が欲しい方へ', price: 1980, img: 'IMG-SHUNIKU' },
+    { key: 'mat', name: '捺印マット', note: '印影をきれいに押すための専用マット', price: 880, img: 'IMG-MAT' }
+  ],
+  c: [
+    { key: 'shuniku', name: '会社用 大型朱肉（60号）', note: '角印・会社実印にも余裕のある大きさ', price: 2750, img: 'IMG-SHUNIKU' },
+    { key: 'mat', name: '捺印マット', note: '印影をきれいに押すための専用マット', price: 880, img: 'IMG-MAT' }
+  ]
+};
+const WRAPS = [
+  { key: 'std', name: '化粧箱のまま（標準）', price: 0 },
+  { key: 'gift', name: 'ギフト包装（包装紙＋リボン）', price: 0 },
+  { key: 'kiri', name: '桐箱・風呂敷包み', price: 2200 }
+];
+const NOSHI = ['なし', '御祝', '御出産御祝', '御入学御祝', '御卒業御祝', '御成人御祝', '御就職御祝', '御結婚御祝', '御開業御祝', '御設立御祝', '無地のし'];
+const ENGRAVE_PRICE = 3300;
+
+const LUCK = {
+  p: ['金運・財運', '仕事運', '健康運', '家庭運', '恋愛・結婚運', '人間関係運', '学業運', '勝負運'],
+  c: ['商売繁盛', '金運・財運', '事業発展', '信用・信頼', '人脈・取引運', '安定・堅実', '社員の健康', '開運招福']
+};
+const FONTS = ['職人におまかせ', '印相体（吉相体）', '篆書体', '古印体'];
+const DIRS = [['auto', 'おまかせ'], ['tate', '縦書き'], ['yoko', '横書き（右から）']];
+const LAYOUTS = [['auto', 'おまかせ'], ['3', '3行'], ['4', '4行']];
+const SUFFIX = ['之印', '印', 'なし'];
+const RELATIONS = [['self', 'ご本人'], ['child', 'お子さま'], ['spouse', '配偶者'], ['parent', 'ご両親'], ['family', 'ご家族・ご親戚'], ['other', 'ご友人・その他']];
+const KAKU = ['株式会社', '合同会社', '有限会社', '合資会社', '合名会社', '一般社団法人', '一般財団法人', '特定非営利活動法人', '医療法人', 'その他（名称に含める）'];
+const PAY = { card: 'クレジットカード', bank: '銀行振込（前払い）', cod: '代金引換' };
+
+/* 旧字体・異体字の候補（入力した文字に応じて表示） */
+const ITAI = {
+  '高': ['髙'], '崎': ['﨑', '嵜'], '吉': ['𠮷'], '辺': ['邊', '邉'], '斉': ['齊'], '斎': ['齋'], '沢': ['澤'], '浜': ['濱'],
+  '広': ['廣'], '国': ['國'], '島': ['嶋', '嶌'], '桜': ['櫻'], '恵': ['惠'], '竜': ['龍'], '徳': ['德'], '瀬': ['瀨'],
+  '富': ['冨'], '栄': ['榮'], '真': ['眞'], '実': ['實'], '学': ['學'], '寿': ['壽'], '関': ['關'], '黒': ['黑'],
+  '条': ['條'], '万': ['萬'], '桧': ['檜'], '館': ['舘'], '槙': ['槇'], '渕': ['淵'], '蔵': ['藏'], '柳': ['栁'], '会': ['會'], '商': [], '社': []
+};
+const ITAI_REV = {};
+Object.entries(ITAI).forEach(([b, vs]) => vs.forEach(v => { if (!ITAI_REV[v]) ITAI_REV[v] = b; }));
+
+/* お祝い・目的からの導線。preset は名入れフォームの初期値 */
+const SCENES = [
+  { key: 'birth', title: '出産祝い', img: 'IMG-SCENE-BIRTH',
+    copy: 'お子さまのお名前で作る、初めての銀行印',
+    text: 'お子さま名義の口座づくりに。生まれた記念に贈る一本は、大人になってからもずっと使い続けられます。',
+    links: [{ p: 'ginkou', label: '銀行印を選ぶ' }],
+    preset: { relation: 'child', mode: 'mei', gift: { on: true, wrap: 'kiri', noshi: '御出産御祝' } },
+    note: 'ご関係「お子さま」・彫る文字「名のみ」・桐箱包装・のし「御出産御祝」' },
+  { key: 'grad', title: '卒業・成人・就職祝い', img: 'IMG-SCENE-GRAD',
+    copy: '社会に出る節目に贈る一本',
+    text: '一人暮らしの契約、初めての給与口座、車やローンの手続き。大人としての第一歩に、名前を彫った本物の印鑑を。',
+    links: [{ p: 'jitsuin', label: '実印を選ぶ' }, { p: 'set-jgm', label: '3本セットを選ぶ' }, { p: 'set-jg', label: '実印＋銀行印' }],
+    preset: { relation: 'child', mode: 'full', gift: { on: true, wrap: 'kiri', noshi: '御就職御祝' } },
+    note: 'ご関係「お子さま」・桐箱包装・のし「御就職御祝」（のしは卒業・成人にも変更できます）' },
+  { key: 'wedding', title: '結婚祝い', img: 'IMG-SCENE-WEDDING',
+    copy: '結婚する娘へ、名前で彫る銀行印を',
+    text: '姓が変わっても使い続けられる、下のお名前だけの銀行印。新しい暮らしのはじまりに、親から子へ贈る一本です。',
+    links: [{ p: 'ginkou', label: '銀行印を選ぶ' }, { p: 'set-jg', label: '実印＋銀行印セット' }],
+    preset: { relation: 'child', mode: 'mei', dir: 'yoko', gift: { on: true, wrap: 'kiri', noshi: '御結婚御祝' } },
+    note: 'ご関係「お子さま」・彫る文字「名のみ（横書き）」・桐箱包装・のし「御結婚御祝」' }
+];
+const SCENE_CO = { key: 'company', title: '会社設立・開業', img: 'IMG-SCENE-COMPANY',
+  copy: '創業の日に、会社の顔となる三本を',
+  text: '設立登記に必要な会社実印、法人口座の銀行印、請求書に押す角印。設立準備に必要な印鑑をまとめてそろえられます。',
+  links: [{ p: 'c-set-jgk', label: '会社3本セットを選ぶ' }], preset: {}, note: '' };
+
+const FAQ = [
+  { cat: 'ご注文・名入れ', q: '贈り物として注文したいのですが、使う方の名前で作れますか？',
+    a: 'はい。名入れフォームでは「印鑑を使う方のお名前・ふりがな」と「実際に彫る文字」を分けて入力でき、ご購入者さまの情報はご注文手続きで別に入力します。お届け先を贈り先にすることもでき、その場合は金額のわかる明細書を同梱しません。' },
+  { cat: 'ご注文・名入れ', q: '旧字体や異体字（髙・﨑など）で作れますか？',
+    a: 'はい。彫る文字の入力欄で、旧字体・異体字の候補をタップして選べます。候補にない文字（外字）や、文字の配置のご希望は「旧字体・外字のご希望」欄やご注文後のメールでお知らせください。完成見本（印影）でご確認いただいてから彫刻します。' },
+  { cat: 'ご注文・名入れ', q: '彫る文字はどう決めればよいですか？',
+    a: '一般的に、実印はフルネーム、銀行印は姓のみまたは名のみ、認印は姓のみで作ります。女性の銀行印は、姓が変わっても使える「名のみ」が人気です。迷われた場合は職人にご相談ください。' },
+  { cat: 'ご注文・名入れ', q: '注文前に、彫った仕上がり（印影）を確認できますか？',
+    a: 'はい、無料です。ご注文後1〜2営業日で、印影の完成見本をメールでお送りします。ご承認いただいてから彫刻を始めます。お急ぎの場合は「確認なし（職人におまかせ）」もお選びいただけます。' },
+  { cat: '納期・配送', q: '届くまでどのくらいかかりますか？',
+    a: '完成見本のご承認後、5〜7営業日で発送します。完成見本の確認なし（職人におまかせ）の場合は、最短3営業日で発送します。' },
+  { cat: '納期・配送', q: '急いでいます。日付に間に合わせてもらえますか？',
+    a: '会社印のご注文では、名入れフォームに「ご利用予定日（登記申請日など）」を入力できます。個人印の場合はご注文後のメールでお知らせください。できる限り調整いたします。' },
+  { cat: '納期・配送', q: '送料はいくらですか？',
+    a: '全国一律660円（税込）です。商品合計11,000円（税込）以上で送料無料になります。' },
+  { cat: 'お支払い', q: '支払い方法は何がありますか？',
+    a: 'クレジットカード、銀行振込（前払い）、代金引換（手数料330円）に対応しています。' },
+  { cat: '返品・キャンセル・注文変更', q: '返品・交換はできますか？',
+    a: 'お名前を彫る商品のため、お客さまのご都合による返品はお受けできません。誤字・破損など当店に原因がある場合は、到着後10日以内にご連絡いただければ、無償で彫り直し・交換いたします。' },
+  { cat: '返品・キャンセル・注文変更', q: '注文をキャンセルできますか？',
+    a: '彫刻を始める前（完成見本のご承認前）であれば承ります。彫刻を始めた後のキャンセルはお受けできません。' },
+  { cat: '返品・キャンセル・注文変更', q: '注文後に、彫る文字や素材を変更できますか？',
+    a: '完成見本のご承認前であれば変更できます。ご注文確認メールへの返信、またはお問い合わせフォームからご連絡ください。素材・サイズの変更で金額が変わる場合は、差額をご案内します。なお、カートに入れた段階であれば、素材・サイズ・ケースを保ったまま彫る文字だけを修正できます。' },
+  { cat: '印鑑について', q: '実印として登録できる大きさは決まっていますか？',
+    a: '多くの市区町村で「一辺8mm〜25mmの正方形に収まるもの」などと定められています（自治体によって異なります）。当店の実印は、一般的な登録基準に収まるサイズでご用意しています。' },
+  { cat: '印鑑について', q: '会社実印の大きさに決まりはありますか？',
+    a: '法務局に届け出る会社実印は「辺の長さが1cmを超え、3cm以内の正方形に収まるもの」と定められています。当店の会社実印（16.5〜21mm）はすべてこの範囲内です。' },
+  { cat: '印鑑について', q: '水牛の印鑑のお手入れ方法を教えてください。',
+    a: '使った後は朱肉をやわらかい布で拭き取り、直射日光や極端な乾燥を避けてケースで保管してください。長く美しい状態でお使いいただけます。' }
+];
+
+'use strict';
+/* =========================================================
+   SVGイラスト（写真の仮置き）
+   images/ フォルダに同じIDの画像を置くと自動で差し替わります
+   ========================================================= */
+let UIDN = 0;
+const uid = () => 'u' + (++UIDN);
+function rng(seed) { let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+
+const MATG = {
+  tsuge: { stops: [[0, '#a3732c'], [.2, '#d7ae63'], [.42, '#efd396'], [.68, '#cfa257'], [1, '#8f621f']], top: '#e6c682', edge: '#b88f46', side: '#9a6c28', tex: '#7a5320' },
+  kuro: { stops: [[0, '#050505'], [.22, '#2d2d2d'], [.4, '#4d4d4d'], [.62, '#1a1a1a'], [1, '#000']], top: '#2a2a2a', edge: '#0d0d0d', side: '#0b0b0b', tex: '#666' },
+  shima: { stops: [[0, '#c4ad83'], [.22, '#ecdfc2'], [.42, '#fbf4e3'], [.68, '#e4d2ae'], [1, '#b39b72']], top: '#efe3c8', edge: '#c9b48e', side: '#b39b72', tex: '#3f2f20' },
+  shiro: { stops: [[0, '#cfb88a'], [.22, '#f0e2c4'], [.42, '#fffaf0'], [.68, '#ecdcbb'], [1, '#c3aa78']], top: '#f6ebd3', edge: '#d6c097', side: '#c4ad80', tex: '#b08a4a' }
+};
+const lg = (id, m, vert) => `<linearGradient id="${id}" x1="0" y1="0" x2="${vert ? 0 : 1}" y2="${vert ? 1 : 0}">${MATG[m].stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+
+function texture(m, w, h, u, clip) {
+  const g = MATG[m], r = rng(parseInt(u.slice(1), 10) * 7919 + 13);
+  let s = '';
+  if (m === 'shima') {
+    const n = 5 + Math.floor(r() * 4);
+    for (let i = 0; i < n; i++) {
+      const x = r() * w, a = (r() - .5) * w * .5, b = (r() - .5) * w * .5, c = (r() - .5) * w * .3;
+      s += `<path d="M${x.toFixed(1)},0 C${(x + a).toFixed(1)},${(h * .33).toFixed(1)} ${(x + b).toFixed(1)},${(h * .66).toFixed(1)} ${(x + c).toFixed(1)},${h}" stroke="${g.tex}" stroke-width="${(1 + r() * w * .09).toFixed(1)}" opacity="${(.25 + r() * .45).toFixed(2)}" fill="none" stroke-linecap="round"/>`;
+    }
+  } else if (m === 'tsuge' || m === 'shiro') {
+    const n = m === 'tsuge' ? 7 : 4;
+    for (let i = 0; i < n; i++) {
+      const x = (i + .5) / n * w + (r() - .5) * 6;
+      s += `<path d="M${x.toFixed(1)},0 C${(x + 3).toFixed(1)},${h * .4} ${(x - 3).toFixed(1)},${h * .7} ${x.toFixed(1)},${h}" stroke="${g.tex}" stroke-width=".7" opacity="${m === 'tsuge' ? .16 : .1}" fill="none"/>`;
+    }
+  }
+  return s ? `<g clip-path="url(#${clip})">${s}</g>` : '';
+}
+
+/* 立てた印鑑（丸） */
+function cylinder(m, x, y, w, h) {
+  const u = uid(), g = MATG[m], ry = w * .16;
+  const body = `M0,${ry} L0,${h - ry} A${w / 2},${ry} 0 0 0 ${w},${h - ry} L${w},${ry} Z`;
+  return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><defs>${lg('l' + u, m)}<clipPath id="c${u}"><path d="${body}"/></clipPath></defs>
+  <path d="${body}" fill="url(#l${u})"/>${texture(m, w, h, u, 'c' + u)}
+  <rect x="${(w * .2).toFixed(1)}" y="${ry}" width="${Math.max(2, w * .06).toFixed(1)}" height="${(h - 2 * ry).toFixed(1)}" fill="#fff" opacity="${m === 'kuro' ? .2 : .32}"/>
+  <ellipse cx="${w / 2}" cy="${ry}" rx="${w / 2}" ry="${ry}" fill="${g.top}" stroke="${g.edge}" stroke-width=".8"/>
+  <ellipse cx="${w / 2}" cy="${ry}" rx="${w * .38}" ry="${ry * .72}" fill="none" stroke="#fff" stroke-opacity=".18"/>
+  <circle cx="${w / 2}" cy="${(ry * 2.7).toFixed(1)}" r="${Math.max(1.4, w * .03).toFixed(1)}" fill="${m === 'kuro' ? '#777' : 'rgba(80,50,20,.35)'}"/></g>`;
+}
+/* 立てた印鑑（角） */
+function prism(m, x, y, w, h) {
+  const u = uid(), g = MATG[m], d = w * .26;
+  return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><defs>${lg('l' + u, m)}<clipPath id="c${u}"><rect x="0" y="${d}" width="${w}" height="${h - d}"/></clipPath></defs>
+  <rect x="0" y="${d}" width="${w}" height="${h - d}" fill="url(#l${u})"/>${texture(m, w, h, u, 'c' + u)}
+  <polygon points="${w},${d} ${w + d},0 ${w + d},${h - d} ${w},${h}" fill="${g.side}"/>
+  <polygon points="0,${d} ${d},0 ${w + d},0 ${w},${d}" fill="${g.top}" stroke="${g.edge}" stroke-width=".8"/>
+  <rect x="${(w * .16).toFixed(1)}" y="${d}" width="${Math.max(2, w * .06).toFixed(1)}" height="${h - d}" fill="#fff" opacity="${m === 'kuro' ? .18 : .3}"/></g>`;
+}
+/* 寝かせた印鑑 */
+function lying(m, cx, cy, len, w, rot) {
+  return `<g transform="rotate(${rot} ${cx} ${cy}) translate(${cx - w / 2} ${cy - len / 2})">${cylinder(m, 0, 0, w, len)}</g>`;
+}
+const shadow = (cx, cy, rx, op = .22) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${(rx * .22).toFixed(1)}" fill="#2a1d12" opacity="${op}"/>`;
+const svg = (vb, inner, cls = '') => `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid slice" class="${cls}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+const bgGrad = (id, a, b, radial) => radial
+  ? `<radialGradient id="${id}" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`
+  : `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+
+const art = {
+  /* 商品画像の仮置き：印鑑を実寸比で並べる */
+  product(p, m) {
+    m = m || p.art;
+    const u = uid(), W = 400, H = 400, single = !p.isSet;
+    const ppm = single ? 5 : 3.4, L = single ? 236 : 200, gap = 26;
+    const sizes = p.combos[Math.min(p.def, p.combos.length - 1)];
+    const items = p.seals.map((sk, i) => { const sq = SEAL[sk].shape === 'square'; const w = sizes[i] * ppm; return { sq, w, h: sq ? L * .78 : L, ext: sq ? w * .26 : 0 }; });
+    const tw = items.reduce((a, it) => a + it.w + it.ext, 0) + gap * (items.length - 1);
+    let x = (W - tw) / 2; const base = 318;
+    const co = p.cat === 'c';
+    let s = `<defs>${bgGrad('b' + u, co ? '#eef2f5' : '#f8f2e7', co ? '#cfd9e2' : '#e6d8bf', true)}</defs><rect width="${W}" height="${H}" fill="url(#b${u})"/>`;
+    s += `<circle cx="${co ? 300 : 292}" cy="118" r="62" fill="none" stroke="#b5382a" stroke-width="5" opacity=".1"/><circle cx="${co ? 300 : 292}" cy="118" r="48" fill="none" stroke="#b5382a" stroke-width="2" opacity=".08"/>`;
+    s += `<rect x="0" y="${base + 6}" width="${W}" height="${H - base}" fill="${co ? '#b9c6d2' : '#d9c7a6'}" opacity=".45"/>`;
+    items.forEach(it => { s += shadow(x + (it.w + it.ext) / 2, base + 2, (it.w + it.ext) * .62); s += it.sq ? prism(m, x, base - it.h, it.w, it.h) : cylinder(m, x, base - it.h, it.w, it.h); x += it.w + it.ext + gap; });
+    return svg(`0 0 ${W} ${H}`, s);
+  },
+  /* 素材画像の仮置き */
+  material(m) {
+    const u = uid(), g = MATG[m];
+    let s = `<defs>${bgGrad('b' + u, '#f6f1e7', '#e7dcc8', true)}<radialGradient id="f${u}" cx="40%" cy="38%" r="70%">${g.stops.map(([o, c], i) => `<stop offset="${[0, .3, .55, .8, 1][i]}" stop-color="${c}"/>`).join('')}</radialGradient><clipPath id="k${u}"><circle cx="330" cy="150" r="92"/></clipPath></defs>`;
+    s += `<rect width="500" height="300" fill="url(#b${u})"/>`;
+    s += shadow(150, 262, 46) + cylinder(m, 110, 40, 80, 222);
+    s += shadow(330, 252, 92, .16) + `<circle cx="330" cy="150" r="92" fill="url(#f${u})" stroke="${g.edge}" stroke-width="2"/>`;
+    if (m === 'shima') { const r = rng(m.length * 99 + 7); let t = ''; for (let i = 0; i < 7; i++) { const x = 240 + r() * 180; t += `<path d="M${x},40 C${x + 30},110 ${x - 30},190 ${x + 10},260" stroke="${g.tex}" stroke-width="${3 + r() * 9}" opacity="${.3 + r() * .4}" fill="none" stroke-linecap="round"/>`; } s += `<g clip-path="url(#k${u})">${t}</g>`; }
+    if (m === 'tsuge') { let t = ''; for (let i = 0; i < 9; i++) t += `<circle cx="318" cy="160" r="${10 + i * 11}" fill="none" stroke="${g.tex}" stroke-width=".8" opacity=".18"/>`; s += `<g clip-path="url(#k${u})">${t}</g>`; }
+    s += `<ellipse cx="300" cy="112" rx="34" ry="16" fill="#fff" opacity="${m === 'kuro' ? .14 : .3}" transform="rotate(-30 300 112)"/>`;
+    return svg('0 0 500 300', s);
+  },
+  /* 大バナー（トップ） */
+  hero() {
+    const u = uid();
+    let s = `<defs>${bgGrad('b' + u, '#3a2a1e', '#110b07')}<radialGradient id="l${u}" cx="28%" cy="18%" r="70%"><stop offset="0" stop-color="#ffe9c4" stop-opacity=".38"/><stop offset="1" stop-color="#ffe9c4" stop-opacity="0"/></radialGradient>${bgGrad('w' + u, '#6a4a2f', '#33231a')}</defs>`;
+    s += `<rect width="800" height="900" fill="url(#b${u})"/><rect y="560" width="800" height="340" fill="url(#w${u})"/>`;
+    for (let i = 0; i < 14; i++) s += `<path d="M0,${580 + i * 22} C200,${570 + i * 22} 500,${600 + i * 22} 800,${585 + i * 22}" stroke="#1f150e" stroke-width="1" opacity=".35" fill="none"/>`;
+    s += `<g transform="rotate(-6 250 610)"><rect x="90" y="560" width="330" height="200" fill="#f4ecdc"/><rect x="90" y="560" width="330" height="200" fill="none" stroke="#d8ccb4"/>
+      <circle cx="255" cy="655" r="54" fill="none" stroke="#b5382a" stroke-width="7" opacity=".85"/><circle cx="255" cy="655" r="40" fill="none" stroke="#b5382a" stroke-width="2.5" opacity=".7"/>
+      <path d="M232,630 h46 M232,650 h46 M232,670 h46 M255,620 v70" stroke="#b5382a" stroke-width="5" opacity=".55"/></g>`;
+    s += shadow(560, 600, 80, .45) + cylinder('kuro', 495, 220, 130, 384);
+    s += shadow(660, 650, 70, .35) + lying('shiro', 650, 640, 260, 52, 72);
+    s += `<g transform="rotate(-24 520 760)"><rect x="380" y="752" width="250" height="12" rx="4" fill="#8b6a46"/><polygon points="630,752 690,758 630,764" fill="#cfd4d8"/></g>`;
+    s += `<rect width="800" height="900" fill="url(#l${u})"/>`;
+    return svg('0 0 800 900', s);
+  },
+  /* お祝いシーン */
+  scene(key) {
+    const u = uid();
+    const C = { birth: ['#fbe9e2', '#f1cfc3'], grad: ['#e3eaf0', '#c4d1dc'], wedding: ['#f8f3ea', '#eadfca'], company: ['#2d4458', '#18232e'], craft: ['#3a2a1e', '#140d08'] }[key] || ['#eee', '#ccc'];
+    let s = `<defs>${bgGrad('b' + u, C[0], C[1], true)}</defs><rect width="640" height="360" fill="url(#b${u})"/>`;
+    const box = (x, y, w, h) => `<rect x="${x + 6}" y="${y + 10}" width="${w}" height="${h}" rx="6" fill="#000" opacity=".12"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#ead6ad"/><rect x="${x + 12}" y="${y + 12}" width="${w - 24}" height="${h - 24}" rx="4" fill="#f6ead0" stroke="#d5bb88"/>`;
+    if (key === 'birth') {
+      for (let i = 0; i < 9; i++) s += `<circle cx="${60 + i * 66}" cy="${60 + (i % 3) * 26}" r="${8 + (i % 4) * 4}" fill="#fff" opacity=".45"/>`;
+      s += box(190, 150, 260, 150) + lying('tsuge', 320, 225, 170, 40, 90);
+      s += `<path d="M190,225 h260" stroke="#e7a7a0" stroke-width="10" opacity=".7"/><circle cx="470" cy="120" r="34" fill="#fff" opacity=".7"/><circle cx="458" cy="114" r="4" fill="#d58c84"/><circle cx="482" cy="114" r="4" fill="#d58c84"/>`;
+    } else if (key === 'grad') {
+      s += `<g transform="rotate(-8 230 210)"><rect x="110" y="120" width="230" height="170" fill="#fff"/><path d="M135,160 h180 M135,185 h180 M135,210 h140 M135,235 h160" stroke="#c9d3dc" stroke-width="6"/></g>`;
+      s += shadow(430, 300, 40) + cylinder('kuro', 400, 110, 60, 190) + shadow(510, 300, 30) + cylinder('kuro', 488, 150, 44, 150);
+      for (let i = 0; i < 10; i++) s += `<ellipse cx="${80 + i * 58}" cy="${40 + (i % 4) * 28}" rx="7" ry="4.5" fill="#f2b8c6" opacity=".85" transform="rotate(${i * 37} ${80 + i * 58} ${40 + (i % 4) * 28})"/>`;
+    } else if (key === 'wedding') {
+      s += box(160, 140, 250, 150) + lying('shiro', 285, 215, 170, 40, 90);
+      s += `<circle cx="470" cy="190" r="32" fill="none" stroke="#c9a24c" stroke-width="7"/><circle cx="505" cy="205" r="30" fill="none" stroke="#d9b968" stroke-width="6"/>`;
+      for (let i = 0; i < 6; i++) s += `<circle cx="${110 + (i % 3) * 22}" cy="${110 + Math.floor(i / 3) * 22}" r="13" fill="#fff" stroke="#efe5d2"/>`;
+      s += `<circle cx="132" cy="121" r="6" fill="#f2d98e"/>`;
+    } else if (key === 'company') {
+      s += `<rect x="70" y="80" width="260" height="210" fill="#f5f2ea" transform="rotate(-5 200 185)"/><g transform="rotate(-5 200 185)"><path d="M95,120 h200 M95,145 h200 M95,170 h160" stroke="#c8c2b4" stroke-width="6"/><rect x="230" y="220" width="70" height="46" fill="none" stroke="#b5382a" stroke-width="4"/></g>`;
+      s += shadow(420, 300, 36, .4) + cylinder('kuro', 390, 100, 60, 200) + shadow(492, 300, 30, .4) + cylinder('kuro', 466, 130, 54, 170) + shadow(570, 300, 38, .4) + prism('kuro', 534, 150, 62, 150);
+      s += `<path d="M0,330 H640" stroke="#c9a24c" stroke-width="2" opacity=".5"/>`;
+    } else if (key === 'craft') {
+      s += `<rect y="250" width="640" height="110" fill="#4a3322"/>` + shadow(300, 260, 40, .5) + cylinder('tsuge', 270, 90, 60, 170);
+      s += `<g transform="rotate(-18 420 240)"><rect x="350" y="236" width="190" height="9" rx="3" fill="#8b6a46"/><polygon points="540,236 580,240 540,245" fill="#cfd4d8"/></g><circle cx="180" cy="220" r="44" fill="none" stroke="#cfd4d8" stroke-width="6"/><rect x="120" y="255" width="60" height="10" rx="4" fill="#cfd4d8" transform="rotate(35 150 260)"/>`;
+      s += `<rect width="640" height="360" fill="url(#b${u})" opacity=".15"/>`;
+    }
+    return svg('0 0 640 360', s);
+  },
+  /* ケース・付属品 */
+  caseArt(key) {
+    const u = uid();
+    const C = { std: ['#1e1e1e', '#3a3a3a', '#c9a24c'], leather: ['#5a3a24', '#7a5236', '#d7b58a'], chirimen: ['#d98c9a', '#efb3bf', '#fff'], kokutan: ['#2a1a10', '#4b3121', '#a8875a'] }[key] || ['#333', '#555', '#ccc'];
+    let s = `<defs>${bgGrad('b' + u, '#f7f2e9', '#e8decd', true)}<linearGradient id="k${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[0]}"/></linearGradient></defs><rect width="200" height="200" fill="url(#b${u})"/>`;
+    s += shadow(100, 150, 74, .2) + `<rect x="28" y="78" width="144" height="64" rx="${key === 'kokutan' ? 6 : 30}" fill="url(#k${u})"/><path d="M28,108 H172" stroke="${C[2]}" stroke-width="2" opacity=".8"/>`;
+    if (key === 'leather') s += `<rect x="36" y="86" width="128" height="48" rx="24" fill="none" stroke="${C[2]}" stroke-dasharray="4 4" opacity=".7"/>`;
+    if (key === 'chirimen') for (let i = 0; i < 8; i++) s += `<circle cx="${44 + i * 16}" cy="${92 + (i % 2) * 30}" r="4" fill="#fff" opacity=".8"/>`;
+    if (key === 'kokutan') for (let i = 0; i < 5; i++) s += `<path d="M30,${84 + i * 12} C80,${80 + i * 12} 120,${90 + i * 12} 170,${84 + i * 12}" stroke="#1a0f08" opacity=".5" fill="none"/>`;
+    return svg('0 0 200 200', s);
+  },
+  addonArt(key) {
+    const u = uid();
+    let s = `<defs>${bgGrad('b' + u, '#f7f2e9', '#e8decd', true)}</defs><rect width="200" height="200" fill="url(#b${u})"/>`;
+    if (key === 'shuniku') s += shadow(100, 150, 64) + `<ellipse cx="100" cy="128" rx="62" ry="22" fill="#2a1a10"/><rect x="38" y="104" width="124" height="24" fill="#3b2516"/><ellipse cx="100" cy="104" rx="62" ry="22" fill="#4b3121"/><ellipse cx="100" cy="104" rx="48" ry="16" fill="#c0392b"/>`;
+    else if (key === 'mat') s += shadow(100, 150, 70) + `<polygon points="30,130 110,150 172,112 92,94" fill="#1f1f1f"/><ellipse cx="102" cy="120" rx="18" ry="8" fill="none" stroke="#c0392b" stroke-width="3"/>`;
+    else if (key === 'kiri') s += shadow(100, 150, 72) + `<rect x="40" y="86" width="120" height="60" rx="4" fill="#ead6ad"/><path d="M40,116 H160 M100,86 V146" stroke="#2c4a64" stroke-width="14"/><circle cx="100" cy="116" r="12" fill="#2c4a64"/>`;
+    return svg('0 0 200 200', s);
+  },
+  /* 小さな印鑑アイコン */
+  mini(sk, m = 'kuro') {
+    const sq = SEAL[sk].shape === 'square';
+    return `<svg viewBox="0 0 40 60" aria-hidden="true" class="mini-seal">${sq ? prism(m, 9, 12, 18, 40) : cylinder(m, 12, 6, 16, 50)}</svg>`;
+  }
+};
+
+/* 会社印の配置図（図解）。実際の書体ではなく、外側・中央の文字の配置を示す */
+function sealDiagram(sk, s, small) {
+  const S0 = SEAL[sk], sz = small ? 132 : 200;
+  const color = '#b5382a', font = 'Shippori Mincho, Yu Mincho, serif';
+  if (S0.shape === 'square') {
+    const chars = [...(s.face || '')];
+    const n = chars.length || 1;
+    const cols = s.layout === 'auto' ? Math.max(1, Math.ceil(n / Math.ceil(Math.sqrt(n)))) : +s.layout;
+    const base = Math.floor(n / cols), extra = n % cols;
+    const counts = Array.from({ length: cols }, (_, j) => base + (j < extra ? 1 : 0));
+    const maxC = Math.max(...counts, 1), area = 146, cw = area / cols, fs = Math.min(cw, area / maxC) * .9;
+    let t = '', k = 0;
+    counts.forEach((c, j) => {
+      const x = 100 + area / 2 - cw * (j + .5);
+      for (let r = 0; r < c; r++) { const y = 100 - area / 2 + (area / c) * (r + .5); t += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}">${esc(chars[k++] || '')}</text>`; }
+    });
+    return `<svg viewBox="0 0 200 200" width="${sz}" height="${sz}" class="diag" aria-label="角印の配置図"><rect x="10" y="10" width="180" height="180" rx="4" fill="#fff" stroke="${color}" stroke-width="6"/><g fill="${color}" font-family="${font}" font-weight="700" font-size="${fs.toFixed(1)}" text-anchor="middle" dominant-baseline="central">${t}</g></svg>`;
+  }
+  const u = uid(), R = 92, r = 52, rr = r + 6;
+  const outer = s.outer || '';
+  const n = [...outer].length || 1;
+  const len = 2 * Math.PI * rr * .8;
+  const fs = Math.min(R - r - 12, len / n * .86);
+  const center = [...(s.center === 'その他' ? (s.centerFree || '') : (s.center || ''))];
+  const m = center.length || 1;
+  const cols = m <= 2 ? 1 : m <= 6 ? 2 : 3, rows = Math.ceil(m / cols);
+  const area = 70, cell = Math.min(area / cols, area / rows), cfs = cell * .9;
+  let ct = '';
+  center.forEach((ch, i) => { const j = Math.floor(i / rows), k = i % rows; const x = 100 + (cols / 2 - j - .5) * cell, y = 100 + (k - rows / 2 + .5) * cell; ct += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}">${esc(ch)}</text>`; });
+  return `<svg viewBox="0 0 200 200" width="${sz}" height="${sz}" class="diag" aria-label="丸印の配置図"><defs><path id="p${u}" d="M100,${100 + rr} A${rr},${rr} 0 1 1 100,${100 - rr} A${rr},${rr} 0 1 1 100,${100 + rr}"/></defs>
+  <circle cx="100" cy="100" r="${R}" fill="#fff" stroke="${color}" stroke-width="6"/><circle cx="100" cy="100" r="${r}" fill="none" stroke="${color}" stroke-width="2.6"/>
+  <text fill="${color}" font-family="${font}" font-weight="700" font-size="${fs.toFixed(1)}"><textPath href="#p${u}" startOffset="50%" text-anchor="middle" textLength="${outer ? len.toFixed(1) : 0}" lengthAdjust="spacing">${esc(outer)}</textPath></text>
+  <g fill="${color}" font-family="${font}" font-weight="700" font-size="${cfs.toFixed(1)}" text-anchor="middle" dominant-baseline="central">${ct}</g></svg>`;
+}
+
+const LOGO = `<svg viewBox="0 0 40 40" class="logo-mark" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="8" fill="#b5382a"/><rect x="5.5" y="5.5" width="29" height="29" rx="5.5" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.2"/><text x="20" y="27.6" text-anchor="middle" font-family="Shippori Mincho, Yu Mincho, serif" font-size="19" font-weight="700" fill="#fff">印</text></svg>`;
+
+const ICON = {
+  cart: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.2l2.1 11h10.4l2-8H6.3"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  x: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  check: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
+  info: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+  gift: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M2.5 9h19M12 9v11M12 9c-1.5-3.5-5-4-5-1.6C7 9 12 9 12 9zM12 9c1.5-3.5 5-4 5-1.6C17 9 12 9 12 9z"/></svg>',
+  print: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 9V3.5h10V9M7 17H4.5V9.5h15V17H17"/><rect x="7" y="14" width="10" height="6.5"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',
+  chevron: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'
+};
+
+'use strict';
+/* =========================================================
+   基本ヘルパー
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const yen = n => '¥' + Number(n || 0).toLocaleString('ja-JP');
+const mm = n => Number(n).toFixed(1) + 'mm';
+const clone = o => JSON.parse(JSON.stringify(o));
+const NUM = ['①', '②', '③', '④'];
+const getPath = (o, path) => path.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
+function setPath(o, path, v) { const ks = path.split('.'); const last = ks.pop(); const t = ks.reduce((a, k) => a[k], o); t[last] = v; }
+const ALL_SCENES = SCENES.concat([SCENE_CO]);
+
+/* 商品データの初期化（単品はサイズを組み合わせ扱いにして処理を共通化） */
+const P = {};
+PRODUCTS.forEach(p => {
+  p.cat = p.t[0]; p.isSet = p.seals.length > 1;
+  if (!p.combos) { const s = SEAL[p.seals[0]]; p.combos = s.sizes.map(x => [x]); p.tags = s.tags; p.def = s.def; }
+  else p.def = p.cat === 'p' ? 1 : 0;
+  P[p.id] = p;
+});
+const PERSONAL_SINGLE = ['jitsuin', 'ginkou', 'mitome'], PERSONAL_SET = ['set-jg', 'set-gm', 'set-jm', 'set-jgm'];
+const COMPANY_SINGLE = ['c-jitsuin', 'c-ginkou', 'c-kaku', 'c-mitome'], COMPANY_SET = ['c-set-jg', 'c-set-jk', 'c-set-jgk'];
+
+/* =========================================================
+   状態（ブラウザに保存）
+   ========================================================= */
+const KEY = 'inbo-proto-v1';
+const S = { cart: [], orders: [], drafts: {}, prefs: { frame: null, dev: false, intro: false }, seq: 10024 };
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (d) { S.cart = d.cart || []; S.orders = d.orders || []; S.drafts = d.drafts || {}; Object.assign(S.prefs, d.prefs || {}); S.seq = d.seq || S.seq; }
+  } catch (e) { /* 保存領域が使えない環境ではメモリのみ */ }
+  if (!S.orders.length) S.orders = seedOrders();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* noop */ } }
+let saveT; function saveSoon() { clearTimeout(saveT); saveT = setTimeout(save, 300); }
+
+/* =========================================================
+   価格・表示用テキスト
+   ========================================================= */
+const sealPrice = (sk, m, size) => { const s = SEAL[sk]; return s.price[m][s.sizes.indexOf(size)]; };
+const singlesSum = (p, m, ci) => p.seals.reduce((a, sk, i) => a + sealPrice(sk, m, p.combos[ci][i]), 0);
+const basePrice = (p, m, ci) => { const s = singlesSum(p, m, ci); return p.isSet ? Math.floor(s * p.disc / 100) * 100 : s; };
+const minPrice = p => Math.min(...MAT_ORDER.flatMap(m => p.combos.map((c, i) => basePrice(p, m, i))));
+const maxPrice = p => Math.max(...MAT_ORDER.flatMap(m => p.combos.map((c, i) => basePrice(p, m, i))));
+const caseList = p => CASES[p.cat];
+const caseOf = (p, k) => caseList(p).find(c => c.key === k) || caseList(p)[0];
+const shapeLabel = sk => SEAL[sk].shape === 'square' ? '角' : '丸';
+const comboLabel = (p, ci) => p.combos[ci].map(mm).join('＋');
+const comboDetail = (p, ci) => p.isSet ? p.seals.map((sk, i) => `${SEAL[sk].short}${mm(p.combos[ci][i])}`).join('・') : `${mm(p.combos[ci][0])}（${shapeLabel(p.seals[0])}）`;
+const sealLabel = (p, i) => (p.isSet ? NUM[i] : '') + SEAL[p.seals[i]].short;
+const relLabel = k => (RELATIONS.find(r => r[0] === k) || ['', ''])[1];
+const dirLabel = k => (DIRS.find(r => r[0] === k) || ['', ''])[1];
+const layoutLabel = k => (LAYOUTS.find(r => r[0] === k) || ['', ''])[1];
+const centerText = s => s.center === 'その他' ? (s.centerFree || '') : (s.center || '');
+const companyFull = c => !c.name ? '' : c.kaku.startsWith('その他') ? c.name : c.pos === 'pre' ? c.kaku + c.name : c.name + c.kaku;
+const luckText = (s, p) => s.luckAuto ? '職人におまかせ' : s.luck.length ? s.luck.join('、') : (p && p.cat === 'c' ? '指定なし' : '未選択');
+const caseText = (p, s) => { const c = caseOf(p, s.case); return c.name + (c.colors.length > 1 ? `（${s.caseColor}）` : ''); };
+const engraveKey = s => { const S0 = SEAL[s.sk]; return S0.cat === 'p' ? s.text : S0.shape === 'square' ? s.face : `外側「${s.outer}」中央「${centerText(s)}」`; };
+function engraveLine(s) {
+  const S0 = SEAL[s.sk];
+  if (S0.cat === 'p') return `${S0.short}に彫る文字：${s.text || '（未入力）'}`;
+  if (S0.shape === 'square') return `${S0.short}に彫る文字：${s.face || '（未入力）'}`;
+  return `${S0.short}に彫る文字：外側「${s.outer || '—'}」／中央「${centerText(s) || '—'}」`;
+}
+function priceLines(p, d) {
+  const L = [[`${p.title}（${MAT[d.material].name}・${comboLabel(p, d.combo)}）`, basePrice(p, d.material, d.combo)]];
+  d.seals.forEach((s, i) => { const c = caseOf(p, s.case); if (c.price) L.push([`${sealLabel(p, i)}のケース：${c.name}`, c.price]); });
+  d.addons.forEach(k => { const a = ADDONS[p.cat].find(x => x.key === k); if (a) L.push([a.name, a.price]); });
+  if (d.gift.on) { const w = WRAPS.find(x => x.key === d.gift.wrap); if (w && w.price) L.push([w.name, w.price]); if (d.gift.engrave) L.push(['桐箱へのメッセージ刻印', ENGRAVE_PRICE]); }
+  return L;
+}
+const totalOf = (p, d) => priceLines(p, d).reduce((a, l) => a + l[1], 0);
+function totals(items, pay) {
+  const sub = items.reduce((a, it) => a + it.price, 0);
+  const shipFee = !items.length || sub >= SHOP.freeShip ? 0 : SHOP.ship;
+  const codFee = pay === 'cod' ? SHOP.cod : 0;
+  return { sub, shipFee, codFee, total: sub + shipFee + codFee };
+}
+function fmtDate(iso) { const d = new Date(iso); const z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}/${z(d.getMonth() + 1)}/${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; }
+
+/* 店舗の受注画面（Wixの注文詳細）に保存する名入れ情報テキスト */
+function orderText(p, d) {
+  const L = [];
+  if (p.cat === 'p') L.push(`使う方：${d.user.sei} ${d.user.mei}（${d.user.seiKana} ${d.user.meiKana}）／ご購入者との関係：${relLabel(d.user.relation)}`);
+  else { L.push(`会社名（正式名称）：${companyFull(d.company)}（${d.company.kana}）`); if (d.company.date) L.push(`ご利用予定日：${d.company.date}`); }
+  d.seals.forEach((s, i) => {
+    const S0 = SEAL[s.sk], size = p.combos[d.combo][i];
+    L.push(`【${p.isSet ? (i + 1) + '本目 ' : ''}${S0.short}】${MAT[d.material].name} ${mm(size)}${shapeLabel(s.sk)}`);
+    if (S0.cat === 'p') L.push(`　彫る文字：${s.text}（${dirLabel(s.dir)}／${s.font}）`);
+    else if (S0.shape === 'square') L.push(`　印面の文字：${s.face}（配置：${layoutLabel(s.layout)}／${s.font}）`);
+    else L.push(`　外側：${s.outer}／中央：${centerText(s)}（${s.font}）`);
+    L.push(`　希望運気：${luckText(s, p)}`);
+    L.push(`　ケース：${caseText(p, s)}`);
+  });
+  if (d.wish) L.push(`想い・願い：${d.wish}`);
+  if (d.gaiji) L.push(`旧字体・外字・配置の希望：${d.gaiji}`);
+  if (d.addons.length) L.push(`追加の付属品：${d.addons.map(k => ADDONS[p.cat].find(x => x.key === k).name).join('、')}`);
+  if (d.gift.on) {
+    const w = WRAPS.find(x => x.key === d.gift.wrap);
+    let g = `ギフト：${w.name}`;
+    if (d.gift.noshi !== 'なし') g += `／のし：${d.gift.noshi}${d.gift.noshiName ? `（${d.gift.noshiName}）` : ''}`;
+    if (d.gift.card) g += `／カード：${d.gift.card}`;
+    if (d.gift.engrave) g += `／桐箱刻印：${d.gift.engraveText}`;
+    L.push(g);
+  }
+  L.push(`印影確認：${d.proof === 'yes' ? '希望する（メールで完成見本を送付）' : '希望しない（職人におまかせ・最短発送）'}`);
+  return L.join('\n');
+}
+
+/* =========================================================
+   名入れの下書き（商品ごとに保持 → 行き来しても入力が消えない）
+   ========================================================= */
+function sealDraft(sk) {
+  const s = SEAL[sk];
+  return { sk, text: '', mode: s.rec || 'full', dir: 'auto', font: FONTS[0], luck: [], luckAuto: false, case: 'std', caseColor: CASES[s.cat][0].colors[0],
+    outer: '', outerCustom: false, center: s.centerDef || '', centerFree: '', face: '', faceCustom: false, suffix: '之印', layout: 'auto' };
+}
+function newDraft(p, scene) {
+  const d = { pid: p.id, material: 'kuro', combo: p.def,
+    user: { relation: 'self', sei: '', mei: '', seiKana: '', meiKana: '' },
+    company: { kaku: '株式会社', pos: 'pre', name: '', kana: '', date: '' },
+    seals: p.seals.map(sealDraft), wish: '', gaiji: '', addons: [],
+    gift: { on: false, wrap: 'gift', noshi: 'なし', noshiName: '', card: '', engrave: false, engraveText: '' }, proof: 'yes', scene: '' };
+  const sc = ALL_SCENES.find(x => x.key === scene);
+  if (sc) {
+    d.scene = sc.key; const pr = sc.preset;
+    if (pr.relation) d.user.relation = pr.relation;
+    if (pr.gift) Object.assign(d.gift, pr.gift);
+    if (!p.isSet) { if (pr.mode) d.seals[0].mode = pr.mode; if (pr.dir) d.seals[0].dir = pr.dir; }
+    else if (pr.dir) d.seals.forEach(s => { if (s.sk === 'ginkou') s.dir = pr.dir; });
+  }
+  return d;
+}
+function getDraft(p, scene) {
+  let d = S.drafts[p.id];
+  const blank = d && !d.user.sei && !d.user.mei && !d.company.name && !d.cartId;
+  if (!d || (scene && d.scene !== scene && blank)) {
+    const keep = d ? { material: d.material, combo: d.combo } : null;
+    d = newDraft(p, scene); if (keep) Object.assign(d, keep);
+    S.drafts[p.id] = d;
+  }
+  return d;
+}
+/* 名前・会社名から彫る文字を自動入力（手で書き換えた欄はそのまま） */
+function syncAuto(p, d) {
+  const u = d.user, cn = companyFull(d.company);
+  d.seals.forEach(s => {
+    const S0 = SEAL[s.sk];
+    if (S0.cat === 'p') { if (s.mode !== 'custom') s.text = s.mode === 'full' ? (u.sei || '') + (u.mei || '') : s.mode === 'sei' ? (u.sei || '') : (u.mei || ''); }
+    else { if (!s.outerCustom) s.outer = cn; if (!s.faceCustom) s.face = cn ? cn + (s.suffix === 'なし' ? '' : s.suffix) : ''; }
+  });
+  if (!d.gift.on || d.gift.wrap !== 'kiri') d.gift.engrave = false;
+}
+
+/* =========================================================
+   共通部品
+   ========================================================= */
+const ph = (id, svgStr, cls = '') => `<div class="ph ${cls}" data-img="${id}">${svgStr}<span class="ph-id">${id}</span></div>`;
+const chip = (label, on, attrs, cls = '') => `<button type="button" class="chip ${cls} ${on ? 'on' : ''}" ${attrs}>${label}</button>`;
+const stars = n => `<span class="stars">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
+const inp = (path, d, attrs = '') => `<input class="inp" data-b="${path}" value="${esc(getPath(d, path) ?? '')}" ${attrs}>`;
+const inpEng = (path, d, attrs = '') => `<input class="inp inp-eng" data-b="${path}" value="${esc(getPath(d, path) ?? '')}" autocomplete="off" ${attrs}>`;
+const ta = (path, d, attrs = '') => `<textarea class="inp" data-b="${path}" ${attrs}>${esc(getPath(d, path) ?? '')}</textarea>`;
+const errP = path => `<p class="err" data-err-for="${path}"></p>`;
+const lv = (k, p, d, i) => `<div data-live="${k}${i === undefined ? '' : ':' + i}">${LIVE[k](p, d, i)}</div>`;
+const dev = t => `<div class="devnote">${t}</div>`;
+const charBoxes = t => [...(t || '')].map(ch => `<span${ITAI_REV[ch] ? ' class="hl"' : ''}>${esc(ch)}</span>`).join('');
+function itaiChips(path, t) {
+  const seen = new Set(), out = [];
+  for (const ch of (t || '')) { if (seen.has(ch)) continue; seen.add(ch); (ITAI[ch] || []).forEach(v => out.push([ch, v])); if (ITAI_REV[ch]) out.push([ch, ITAI_REV[ch]]); }
+  if (!out.length) return '';
+  return `<div class="itai"><p>旧字体・異体字の候補があります。ご希望の場合はタップしてください。</p><div class="chips">${out.map(([a, b]) => `<button type="button" class="chip" data-act="itai" data-path="${path}" data-from="${a}" data-to="${b}">${a} → <b>${b}</b>${ITAI_REV[b] === a ? '<small>旧字体</small>' : '<small>通常の字</small>'}</button>`).join('')}</div></div>`;
+}
+const stepsInd = cur => `<div class="steps-ind">${['素材・サイズ', '名入れ', '確認', 'カート'].map((l, i) => `<span class="${i + 1 === cur ? 'on' : i + 1 < cur ? 'done' : ''}">${i + 1 < cur ? '✓ ' : ''}${l}</span>`).join('')}</div>`;
+const ckSteps = cur => `<div class="ck-steps">${['カート', 'ご注文手続き', '完了'].map((l, i) => `<span class="${i + 1 === cur ? 'on' : i + 1 < cur ? 'done' : ''}">${l}</span>`).join('')}</div>`;
+function pcard(p) {
+  return `<a class="pcard" href="#/p/${p.id}">${ph(p.img, art.product(p))}${p.flag ? `<span class="flag">${p.flag}</span>` : ''}<div class="pcard-body"><h3>${esc(p.title)}</h3><p class="use">${esc(p.sub)}</p><p class="price">${yen(minPrice(p))}<small>〜（税込）</small></p></div></a>`;
+}
+const qi = (pid, label, sk) => `<a class="qi" href="#/p/${pid}">${art.mini(sk, P[pid].art)}<b>${label}</b><small>${yen(minPrice(P[pid]))}〜</small></a>`;
+function faqHTML(list) { return `<div class="faq">${list.map(f => `<details><summary>${esc(f.q)}</summary><div class="a">${esc(f.a)}</div></details>`).join('')}</div>`; }
+function matCompare() {
+  const row = (label, fn) => `<tr><th>${label}</th>${MAT_ORDER.map(k => `<td>${fn(MAT[k])}</td>`).join('')}</tr>`;
+  return `<div class="tbl-wrap"><table class="tbl" style="min-width:520px"><thead><tr><th></th>${MAT_ORDER.map(k => `<th><span class="sw sw-${k}"></span>${MAT[k].name}</th>`).join('')}</tr></thead><tbody>
+  ${row('見た目', m => m.look)}${row('耐久性', m => stars(m.dur))}${row('朱肉のなじみ', m => stars(m.ink))}${row('手ざわり', m => m.feel)}${row('価格帯', m => m.price)}${row('こんな方に', m => m.best)}
+  </tbody></table></div><p class="hint">※天然素材のため、色味や模様は一本ずつ異なります。</p>`;
+}
+
+/* =========================================================
+   画面：ショップトップ（兼 商品一覧）
+   ========================================================= */
+function vTop() {
+  const sceneCard = s => `<article class="scene">${ph(s.img, art.scene(s.key))}<div class="scene-body"><p class="scene-tag">${s.title}</p><h3>${s.copy}</h3><p>${s.text}</p><div class="scene-links">${s.links.map((l, i) => `<a class="btn ${i === 0 ? 'btn-shu' : 'btn-line'} btn-sm" href="#/p/${l.p}?scene=${s.key}">${l.label}</a>`).join('')}</div></div></article>`;
+  return `
+<section class="hero">${ph('IMG-HERO', art.hero())}
+  <div class="hero-txt">
+    <p class="hero-eyebrow">一級印章彫刻技能士の印鑑専門店</p>
+    <h1>一本ずつ、<br>名前を彫る。</h1>
+    <p class="lead">お名前・会社名をひと文字ずつ確かめながら、職人が彫り上げます。はじめての方も、スマートフォンから安心してご注文いただけます。</p>
+    <div class="hero-cta">
+      <button class="btn btn-shu" data-act="scroll" data-to="personal">個人の印鑑を選ぶ<small>実印・銀行印・認印・セット</small></button>
+      <button class="btn btn-ai" data-act="scroll" data-to="company">会社の印鑑を選ぶ<small>会社実印・銀行印・角印</small></button>
+    </div>
+  </div>
+</section>
+<section class="quick" aria-label="欲しい印鑑から選ぶ">
+  <h2>欲しい印鑑が決まっている方</h2><p>用途をタップすると、商品ページへ直接進めます</p>
+  <div class="quick-row"><span class="quick-lbl shu">個人</span><div class="quick-grid">
+    ${qi('jitsuin', '実印', 'jitsuin')}${qi('ginkou', '銀行印', 'ginkou')}${qi('mitome', '認印', 'mitome')}
+    <a class="qi" href="#/?s=personal-set">${art.mini('jitsuin', 'shiro')}<b>セット</b><small>2本・3本</small></a>
+  </div></div>
+  <div class="quick-row"><span class="quick-lbl ai">会社</span><div class="quick-grid">
+    ${qi('c-jitsuin', '会社実印', 'c_jitsuin')}${qi('c-ginkou', '銀行印', 'c_ginkou')}${qi('c-kaku', '角印', 'c_kaku')}${qi('c-mitome', '認印', 'c_mitome')}
+  </div></div>
+  <a class="quick-more" href="#/?s=company-set">会社印のセット（設立準備に）${ICON.chevron}</a>
+  ${dev('ショップトップはWixエディタで制作し、各ボタンを該当商品ページにリンクします。既存の紹介ページ（実印・会社印の説明ページ等）からも同じ商品ページへリンクを設定します。')}
+</section>
+
+<section class="sec" id="scene"><div class="wrap">
+  <div class="sec-head"><span class="en">GIFT</span><h2>お祝いから選ぶ</h2><p>大切な方の節目に、名前を彫った一本を。<br>贈る場面に合わせて、ぴったりの印鑑をご案内します。</p></div>
+  <div class="scenes">${SCENES.map(sceneCard).join('')}</div>
+  <p class="gift-note">${ICON.gift}<span>すべての商品で、のし・メッセージカード・桐箱包装を承ります。</span></p>
+  ${dev('「お祝いから選ぶ」のリンクは ?scene=birth のようにシーンを商品ページへ引き継ぎ、名入れフォームの初期値（ご関係・彫る文字・のし・包装）をVeloで自動設定します。')}
+</div></section>
+
+<section class="sec" id="personal"><div class="wrap">
+  <div class="cat-head"><span class="cat-mark"></span><div><span class="en" style="text-align:left">FOR PERSONAL</span><h2>個人の印鑑を選ぶ</h2></div></div>
+  <p class="cat-desc">ご自身用にも、贈り物にも。素材とサイズを比べて選べます。</p>
+  <h3 class="sub-h">単品で選ぶ</h3>
+  <div class="pgrid">${PERSONAL_SINGLE.map(id => pcard(P[id])).join('')}</div>
+  <h3 class="sub-h" id="personal-set">セットで選ぶ<span>同じ素材でそろう・単品よりお得</span></h3>
+  <div class="pgrid">${PERSONAL_SET.map(id => pcard(P[id])).join('')}</div>
+</div></section>
+
+<section class="sec" id="company"><div class="wrap">
+  <div class="cat-head"><span class="cat-mark ai"></span><div><span class="en" style="text-align:left;color:var(--ai)">FOR BUSINESS</span><h2>会社の印鑑を選ぶ</h2></div></div>
+  <p class="cat-desc">会社設立・法人口座の開設・日々の請求書に。会社名は一度の入力で、各印鑑に反映されます。</p>
+  <a class="banner-co" href="#/p/c-set-jgk?scene=company">${ph(SCENE_CO.img, art.scene('company'))}<div class="banner-co-txt"><p>${SCENE_CO.title}</p><h3>${SCENE_CO.copy}</h3><small>${SCENE_CO.text}</small><span>会社3本セットを見る ${ICON.arrow}</span></div></a>
+  <h3 class="sub-h">単品で選ぶ</h3>
+  <div class="pgrid">${COMPANY_SINGLE.map(id => pcard(P[id])).join('')}</div>
+  <h3 class="sub-h" id="company-set">セットで選ぶ<span>設立準備に必要な印鑑をまとめて</span></h3>
+  <div class="pgrid">${COMPANY_SET.map(id => pcard(P[id])).join('')}</div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="sec-head"><span class="en">GUIDE</span><h2>はじめての方へ</h2><p>印鑑選びで大切な、3つのポイント</p></div>
+  <div class="points">
+    <div class="point"><p class="point-no">POINT 01</p><h3>用途で選ぶ</h3><p>印鑑は使う場面によって役割が異なります。用途ごとに分けて持つのが安心です。</p>
+      <table class="mini-tbl"><tr><th>実印</th><td>役所に登録。不動産・車・相続など大切な契約に</td></tr><tr><th>銀行印</th><td>金融機関に届け出。口座やお金の手続きに</td></tr><tr><th>認印</th><td>受け取りや回覧板など、毎日の暮らしに</td></tr></table></div>
+    <div class="point"><p class="point-no">POINT 02</p><h3>素材で選ぶ</h3><p>4つの天然素材をご用意。見た目や手ざわり、価格で選べます。</p>
+      <div class="swatches">${MAT_ORDER.map(k => `<div>${ph(MAT[k].img, art.material(k))}<span>${MAT[k].name}</span></div>`).join('')}</div>
+      <button type="button" class="link-btn" data-act="matCompare">4つの素材を比較する</button></div>
+    <div class="point"><p class="point-no">POINT 03</p><h3>名前を正しく伝える</h3><p>「使う方のお名前」と「実際に彫る文字」を分けて入力。旧字体も候補から選べ、ご注文前に一字ずつ確認できます。</p>
+      <div class="engrave" style="margin-top:10px"><p class="engrave-line">実印に彫る文字：<b>髙橋花子</b></p><div class="charbox sm">${charBoxes('髙橋花子')}</div></div></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="sec-head"><span class="en">CRAFTSMAN</span><h2>職人が、一本ずつ</h2></div>
+  <div class="craft">${ph('IMG-CRAFTSMAN', art.scene('craft'))}
+    <div class="craft-txt"><p class="en" style="text-align:left">一級印章彫刻技能士</p><h3>同じ名前でも、最適な一本は違う</h3>
+      <p>国家技能検定「印章彫刻」一級の職人が、お客さまのお名前を一本ずつ字入れし、彫り上げます。素材や大きさ、込める願いによって、ふさわしい字の配置は変わります。最後は必ず手で仕上げる。それが、一生使える印鑑をお届けするための当店の約束です。</p>
+      <p class="craft-sign">店主・一級印章彫刻技能士　〇〇 〇〇</p></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="sec-head"><span class="en">FLOW</span><h2>ご注文の流れ</h2></div>
+  <ol class="flow">${[['選ぶ', '用途・素材・サイズを選びます'], ['名入れ', '使う方のお名前と、彫る文字を入力します'], ['確認', '文字を一字ずつ確認。直したい文字だけ修正できます'], ['ご注文', 'カートで一本ごとの内容を確かめて、お手続き'], ['完成見本', '職人が字入れした印影を、メールでお送りします'], ['彫刻・お届け', 'ご承認後に彫刻し、5〜7営業日で発送します']].map((s, i) => `<li><span class="no">STEP ${i + 1}</span><b>${s[0]}</b><span>${s[1]}</span></li>`).join('')}</ol>
+</div></section>
+
+<section class="sec"><div class="narrow">
+  <div class="sec-head"><span class="en">FAQ</span><h2>よくあるご質問</h2></div>
+  ${faqHTML([FAQ[0], FAQ[1], FAQ[4], FAQ[8]])}
+  <p style="text-align:center;margin-top:16px"><a class="btn btn-line btn-sm" href="#/guide">ご利用ガイド・よくある質問をすべて見る</a></p>
+</div></section>`;
+}
+
+/* =========================================================
+   画面：商品ページ（4種類のテンプレートを共通化）
+   ========================================================= */
+function sampleSeal(sk) { const s = sealDraft(sk); s.outer = '株式会社山田商事'; s.face = '株式会社山田商事之印'; return s; }
+function introBox(p) {
+  const maxSave = p.isSet ? Math.round((1 - p.disc) * 100) : 0;
+  const usesUl = sk => `<ul class="uses">${SEAL[sk].uses.map(u => `<li>${u}</li>`).join('')}</ul>`;
+  if (p.t === 'p1') {
+    const S0 = SEAL[p.seals[0]];
+    return `<div class="box"><h3>${S0.name}とは</h3><p class="lead" style="font-size:13.5px">${S0.lead}</p>${usesUl(p.seals[0])}
+      <div class="kv-note"><b>彫る文字</b><span>${S0.recNote}</span></div>
+      ${p.id === 'jitsuin' ? '<div class="kv-note"><b>登録サイズ</b><span>多くの市区町村で「8mm〜25mmの正方形に収まるもの」とされています。当店の実印はこの範囲でご用意しています。</span></div>' : ''}</div>`;
+  }
+  if (p.t === 'p2') {
+    return `<div class="box"><h3>セット内容</h3><div class="set-rows">${p.seals.map((sk, i) => `<div class="set-row">${art.mini(sk, p.art)}<div><b>${NUM[i]} ${SEAL[sk].name}</b><p>${SEAL[sk].lead}</p><span class="rec">おすすめの彫り方：${SEAL[sk].face}</span></div></div>`).join('')}</div>
+      <ul class="merits"><li>${ICON.check}<span><b>同じ素材でそろう</b>ので、並べたときに統一感があります</span></li><li>${ICON.check}<span>単品でそろえるより<b>約${maxSave}%お得</b>です</span></li><li>${ICON.check}<span>お名前の入力は一度だけ。<b>彫る文字・希望運気・ケースは一本ずつ</b>指定できます（例：実印「山田花子」・銀行印「花子」・認印「山田」）</span></li></ul>
+      <div class="kv-note"><b>大きさ</b><span>実印 ＞ 銀行印 ＞ 認印 の順に大きくすると、用途を取り違えにくく安心です。</span></div></div>`;
+  }
+  if (p.t === 'c1') {
+    const sk = p.seals[0], S0 = SEAL[sk];
+    const lines = S0.shape === 'square' ? '<b>印面</b>：会社名＋「之印」<br><span class="muted">例：株式会社山田商事之印</span>' : `<b>外側</b>：会社名（正式名称）<br><b>中央</b>：${sk === 'c_jitsuin' ? '役職名（代表取締役印など）' : sk === 'c_ginkou' ? '「銀行之印」' : '「之印」や部署名'}`;
+    return `<div class="box"><h3>${S0.name}とは</h3><p class="lead" style="font-size:13.5px">${S0.lead}</p>${usesUl(sk)}
+      <h3 style="margin-top:18px">印面の構成</h3><div class="co-preview">${sealDiagram(sk, sampleSeal(sk), true)}<div class="co-lines">${lines}</div></div>
+      <p class="diag-note">配置の図解です（例：株式会社山田商事）。実際の書体・字形は職人が一本ずつ整えます。</p>
+      ${sk === 'c_jitsuin' ? '<div class="kv-note"><b>登録規定</b><span>法務局に届け出る会社実印は「辺の長さが1cmを超え3cm以内の正方形に収まるもの」。当店の会社実印はすべて規定内です。</span></div>' : ''}</div>`;
+  }
+  return `<div class="box"><h3>セット内容と各印鑑の用途</h3>
+    <div class="set-rows">${p.seals.map((sk, i) => `<div class="set-row">${sealDiagram(sk, sampleSeal(sk), true)}<div><b>${NUM[i]} ${SEAL[sk].name}</b><p>${SEAL[sk].lead}</p><span class="rec">印面：${SEAL[sk].face}</span></div></div>`).join('')}</div>
+    <p class="diag-note">図は文字の配置のイメージです（例：株式会社山田商事）。</p>
+    <div class="tbl-wrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>印鑑</th><th>届け出先</th><th>主な用途</th></tr></thead><tbody>${p.seals.map(sk => `<tr><th>${SEAL[sk].short}</th><td>${SEAL[sk].reg}</td><td>${SEAL[sk].uses.slice(0, 3).join('・')}</td></tr>`).join('')}</tbody></table></div>
+    <ul class="merits"><li>${ICON.check}<span><b>会社名の入力は一度だけ</b>。外側・中央の文字は一本ずつ自動で組み立て、確認・修正できます</span></li><li>${ICON.check}<span>単品でそろえるより<b>約${maxSave}%お得</b>です</span></li><li>${ICON.check}<span>旧字体・外字・文字配置のご希望も承ります</span></li></ul></div>`;
+}
+function matCard(p, d, k) {
+  const M = MAT[k], from = Math.min(...p.combos.map((c, i) => basePrice(p, k, i)));
+  return `<button type="button" class="mat ${d.material === k ? 'on' : ''}" data-act="pickMat" data-p="${p.id}" data-v="${k}" aria-pressed="${d.material === k}">${ph(M.img, art.material(k))}<span class="mat-body"><span class="mat-name">${M.name}</span><span class="mat-kana">${M.kana}</span><span class="mat-catch">${M.catch}</span><span class="mat-from">${yen(from)}〜</span></span></button>`;
+}
+function comboOpt(p, d, i) {
+  const m = d.material, c = p.combos[i], price = basePrice(p, m, i), sum = singlesSum(p, m, i);
+  const title = p.isSet ? c.map((x, j) => `${SEAL[p.seals[j]].short} ${mm(x)}`).join('<br>') : `${mm(c[0])}（${shapeLabel(p.seals[0])}）`;
+  return `<button type="button" class="opt ${d.combo === i ? 'on' : ''}" data-act="pickCombo" data-p="${p.id}" data-v="${i}"><span class="radio"></span><span class="opt-main"><span class="opt-tag">${esc(p.tags[i] || '')}</span><span class="opt-title">${title}</span></span><span class="opt-price">${yen(price)}${p.isSet ? `<span class="save">単品合計より${yen(sum - price)}お得</span>` : ''}</span></button>`;
+}
+function sizeDiagram(p, d) {
+  const k = 4.4, gap = 24;
+  const items = p.isSet
+    ? p.combos[d.combo].map((s, i) => ({ s, sq: SEAL[p.seals[i]].shape === 'square', top: SEAL[p.seals[i]].short, on: true }))
+    : SEAL[p.seals[0]].sizes.map((s, i) => ({ s, sq: SEAL[p.seals[0]].shape === 'square', top: '', on: i === d.combo }));
+  const maxD = Math.max(...items.map(i => i.s)) * k;
+  let x = gap, g = '';
+  items.forEach(it => {
+    const w = it.s * k, cx = x + w / 2, cy = 10 + maxD / 2;
+    const fill = it.on ? '#fbefec' : '#fff', stroke = it.on ? '#b5382a' : '#cfc5b3', tc = it.on ? '#8e2a1f' : '#8c8379';
+    g += it.sq ? `<rect x="${x}" y="${(cy - w / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="2"/>` : `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(w / 2).toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+    if (it.top) g += `<text x="${cx.toFixed(1)}" y="${(cy + maxD / 2 + 18).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="${tc}">${it.top}</text>`;
+    g += `<text x="${cx.toFixed(1)}" y="${(cy + maxD / 2 + (it.top ? 33 : 19)).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${tc}">${mm(it.s)}</text>`;
+    x += w + gap;
+  });
+  return `<div class="sizediag"><svg viewBox="0 0 ${x.toFixed(0)} ${(maxD + (p.isSet ? 48 : 34)).toFixed(0)}" preserveAspectRatio="xMidYMid meet" style="font-family:var(--sans)">${g}</svg><p class="hint">${p.isSet ? '選択中の組み合わせを実寸比で表示しています。' : '各サイズを実寸比で表示しています（赤色が選択中）。'}</p></div>`;
+}
+function matrix(p, d) {
+  return `<div class="tbl-wrap matrix-wrap"><table class="matrix"><thead><tr><th>素材＼${p.isSet ? '組み合わせ' : 'サイズ'}</th>${p.combos.map((c, i) => `<th><span class="mx-tag">${esc(p.tags[i])}</span><br>${p.isSet ? c.map(x => x.toFixed(1)).join(' / ') : mm(c[0])}</th>`).join('')}</tr></thead>
+  <tbody>${MAT_ORDER.map(k => `<tr><th><span class="sw sw-${k}"></span>${MAT[k].name}</th>${p.combos.map((c, i) => `<td><button type="button" class="${d.material === k && d.combo === i ? 'on' : ''}" data-act="pickCombo" data-p="${p.id}" data-v="${i}" data-m="${k}">${yen(basePrice(p, k, i))}</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="hint">${p.isSet ? `サイズは${p.seals.map(sk => SEAL[sk].short).join('／')}の順（mm）。` : ''}金額をタップすると、その素材・サイズを選択します（税込）。</p>`;
+}
+function vProduct(p, q) {
+  const d = getDraft(p, q.scene), m = d.material;
+  const sc = ALL_SCENES.find(s => s.key === (q.scene || d.scene));
+  const catName = p.cat === 'p' ? '個人の印鑑' : '会社の印鑑';
+  const related = (p.cat === 'p' ? PERSONAL_SINGLE.concat(PERSONAL_SET) : COMPANY_SINGLE.concat(COMPANY_SET)).filter(id => id !== p.id).slice(0, 4);
+  const faqs = p.cat === 'p' ? [FAQ[2], FAQ[1], FAQ[3]] : [FAQ[12], FAQ[1], FAQ[5]];
+  const nIn = p.seals.length;
+  return `
+<nav class="crumb"><a href="#/">ショップトップ</a> › <a href="#/?s=${p.cat === 'p' ? 'personal' : 'company'}">${catName}</a> › ${esc(p.title)}</nav>
+${sc ? `<div class="scene-ribbon">${ICON.gift}<span><b>${sc.title}</b>のご案内：「${sc.copy}」</span></div>` : ''}
+<section class="p-hero">${ph(p.img, art.product(p, m))}
+  <div class="narrow p-hero-txt">
+    <p class="eyebrow ${p.cat === 'c' ? 'ai' : ''}">${catName}｜${p.isSet ? 'セット' : '単品'}</p>
+    <h1>${esc(p.title)}</h1><p class="lead">${esc(p.sub)}</p>
+    <ul class="badges"><li>一級印章彫刻技能士が彫刻</li><li>完成見本（印影）を無料で確認</li><li>${p.isSet ? (p.cat === 'p' ? '一本ずつ違う文字を指定OK' : '会社名の入力は一度だけ') : 'ケース（朱肉付き）標準付属'}</li></ul>
+    <p class="from">${yen(minPrice(p))}<small>〜 ${yen(maxPrice(p))}（税込）</small></p>
+  </div>
+</section>
+<div class="narrow">
+  ${introBox(p)}
+  ${stepsInd(1)}
+  <h2 class="step-h" id="sec-mat"><span class="no">STEP 1</span>素材を選ぶ</h2>
+  <p class="step-desc">天然素材4種類。タップで選ぶと、下の価格とサイズが切り替わります。</p>
+  <div class="mats">${MAT_ORDER.map(k => matCard(p, d, k)).join('')}</div>
+  <p class="mat-desc"><b>${MAT[m].name}</b>｜${MAT[m].desc}</p>
+  <details class="acc"><summary>4つの素材を比較する</summary><div class="acc-b">${matCompare()}</div></details>
+  ${dev('素材×サイズ（セットは素材×組み合わせ）は、Wix Storesの商品オプション2つ＝バリエーションとして登録し、価格はバリエーションごとに設定します。管理画面から店舗で変更できます。価格表・サイズ図は商品データから自動で表示します。')}
+  <h2 class="step-h" id="sec-size"><span class="no">STEP 2</span>${p.isSet ? 'サイズの組み合わせを選ぶ' : 'サイズを選ぶ'}</h2>
+  <p class="step-desc">${MAT[m].name}を選択中。${p.isSet ? '各印鑑のサイズは、使い分けやすい組み合わせでご用意しています。' : p.cat === 'p' ? 'タグを目安に、手の大きさや用途でお選びください。' : '登記・取引で使いやすい大きさをご用意しています。'}</p>
+  <div class="opts">${p.combos.map((c, i) => comboOpt(p, d, i)).join('')}</div>
+  ${sizeDiagram(p, d)}
+  <details class="acc"><summary>価格表（素材 × ${p.isSet ? '組み合わせ' : 'サイズ'}）から選ぶ</summary><div class="acc-b">${matrix(p, d)}</div></details>
+  <div class="included">
+    <div class="inc inc-std"><h3>標準で付くもの（追加料金なし）</h3><ul><li>${caseList(p)[0].name}（朱肉付き）× ${nIn}本分</li><li>化粧箱</li><li>完成見本（印影）の事前確認</li></ul></div>
+    <div class="inc inc-add"><h3>追加で選べるもの（名入れ画面で選択）</h3><ul><li>${p.cat === 'p' ? '本革・ちりめん和柄・黒檀調' : '本革・黒檀調'}のケース（${yen(Math.min(...caseList(p).filter(c => c.price).map(c => c.price)))}〜）${p.isSet ? '※一本ずつ選べます' : ''}</li><li>${ADDONS[p.cat].map(a => a.name).join('・')}</li><li>桐箱・風呂敷包み、のし、メッセージカード、桐箱への刻印</li></ul></div>
+  </div>
+  <h2 class="step-h"><span class="no">STEP 3</span>名入れ・付属品を選ぶ</h2>
+  <p class="step-desc">次の画面で、${p.cat === 'p' ? '使う方のお名前と、実際に彫る文字' : '会社名と、一本ごとの彫刻内容'}を入力します。確認画面で文字を一字ずつ確かめてから、カートに入れられます。</p>
+  <div class="miniflow"><span>名入れ入力</span><i>›</i><span class="hl">確認（文字だけ修正OK）</span><i>›</i><span>カート</span><i>›</i><span>ご注文</span><i>›</i><span>完成見本をメールで確認</span><i>›</i><span>彫刻・発送</span></div>
+  <h2 class="step-h" style="font-size:17px">この商品についてのご質問</h2>
+  ${faqHTML(faqs)}
+  <h2 class="step-h" style="font-size:17px">あわせて選ばれている商品</h2>
+  <div class="pgrid">${related.map(id => pcard(P[id])).join('')}</div>
+</div>
+<div class="buybar">
+  <div class="buybar-info"><div class="buybar-sel">${MAT[m].name}｜${comboDetail(p, d.combo)}</div><div class="buybar-price">${yen(basePrice(p, m, d.combo))}<small>税込</small></div></div>
+  <a class="btn btn-shu" href="#/form/${p.id}">名入れへ進む ${ICON.arrow}</a>
+</div>`;
+}
+
+/* =========================================================
+   画面：名入れフォーム
+   ========================================================= */
+function textField(p, d, i) {
+  const S0 = SEAL[d.seals[i].sk], b = `seals.${i}`;
+  return `<div class="field"><label class="label">${S0.short}に彫る文字<span class="req">必須</span></label>${lv('modes', p, d, i)}
+    ${inpEng(b + '.text', d, `maxlength="12" placeholder="例：${S0.rec === 'full' ? '山田花子' : S0.rec === 'sei' ? '山田' : '花子'}"`)}
+    <p class="hint">${S0.recNote}</p>${errP(b + '.text')}${lv('chars', p, d, i)}</div>`;
+}
+function coFields(p, d, i) {
+  const s = d.seals[i], S0 = SEAL[s.sk], b = `seals.${i}`;
+  if (S0.shape === 'square') {
+    return `<div class="field"><label class="label">印面の文字<span class="req">必須</span></label>${inpEng(b + '.face', d, 'placeholder="例：株式会社山田商事之印"')}${errP(b + '.face')}<p class="hint">会社名から自動で入力されます。直接書き換えることもできます。</p></div>
+      ${lv('cfmt', p, d, i)}${lv('cprev', p, d, i)}`;
+  }
+  return `<div class="field"><label class="label">外側の文字（会社名）<span class="req">必須</span></label>${inpEng(b + '.outer', d, 'placeholder="例：株式会社山田商事"')}${errP(b + '.outer')}<p class="hint">会社名から自動で入力されます。英字表記などにする場合は直接書き換えてください。</p></div>
+    <div class="field"><label class="label">中央の文字<span class="req">必須</span></label><select class="inp" data-b="${b}.center">${S0.centerOpts.concat(['その他']).map(o => `<option value="${o}" ${s.center === o ? 'selected' : ''}>${o === 'その他' ? 'その他（自由入力）' : o}</option>`).join('')}</select>
+      <div data-show="${b}.center=その他" style="margin-top:8px">${inp(b + '.centerFree', d, 'placeholder="例：代表取締役之印"')}</div>${errP(b + '.center')}</div>
+    ${lv('cprev', p, d, i)}`;
+}
+function sealCard(p, d, i) {
+  const sk = p.seals[i], S0 = SEAL[sk], size = p.combos[d.combo][i], b = `seals.${i}`;
+  return `<div class="sealcard" id="seal-${i}"><div class="sealcard-h"><span class="sealno">${i + 1}</span><b>${S0.short}</b><span>${MAT[d.material].name}・${mm(size)}${shapeLabel(sk)}</span></div><div class="sealcard-b">
+    ${S0.cat === 'p' ? textField(p, d, i) : coFields(p, d, i)}
+    ${lv('fd', p, d, i)}
+    <p class="sub-label">希望運気${S0.cat === 'p' ? '（8項目から最大3つ、または職人におまかせ）' : '（任意・最大3つ）'}</p>
+    ${lv('luck', p, d, i)}${errP(b + '.luck')}
+    <p class="sub-label">ケース</p>${lv('case', p, d, i)}
+  </div></div>`;
+}
+function vForm(p) {
+  const d = getDraft(p); syncAuto(p, d);
+  const sc = ALL_SCENES.find(x => x.key === d.scene);
+  let n = 0; const N = () => ++n;
+  const H = (title, badge = '') => `<h2 class="fsec-h"><span class="n">${N()}</span>${title}${badge}</h2>`;
+  const REQ = '<span class="req">必須</span>', OPT = '<span class="opt-badge">任意</span>';
+  const secs = [];
+  if (p.cat === 'p') {
+    secs.push(`<section class="fsec" id="f-user">${H('印鑑を使う方')}
+      <p class="fsec-desc">実際に印鑑を使う方のお名前です。贈り物の場合は、贈る相手のお名前をご入力ください。</p>
+      <div class="field"><div class="label">ご購入者さまとのご関係</div>${lv('rel', p, d)}</div>
+      <div class="field"><label class="label">お名前${REQ}</label><div class="row2"><div>${inp('user.sei', d, 'placeholder="姓（例：山田）" autocomplete="off"')}${errP('user.sei')}</div><div>${inp('user.mei', d, 'placeholder="名（例：花子）" autocomplete="off"')}${errP('user.mei')}</div></div></div>
+      <div class="field"><label class="label">ふりがな${REQ}</label><div class="row2"><div>${inp('user.seiKana', d, 'placeholder="せい（例：やまだ）" autocomplete="off"')}${errP('user.seiKana')}</div><div>${inp('user.meiKana', d, 'placeholder="めい（例：はなこ）" autocomplete="off"')}${errP('user.meiKana')}</div></div><p class="hint">職人が読み方を確認し、字の配置に活かします。</p></div>
+      <div class="buyer-note">${ICON.info}<span>ご購入者さま（ご連絡先・お届け先）の情報は、このあとの<b>ご注文手続き</b>で別に入力します。</span></div></section>`);
+  } else {
+    secs.push(`<section class="fsec" id="f-co">${H('会社の情報')}
+      <p class="fsec-desc">法人格を含む正式な会社名は、ここで<b>一度だけ</b>入力します。各印鑑の彫刻内容に自動で反映されます。</p>
+      <div class="field"><label class="label">法人格${REQ}</label><select class="inp" data-b="company.kaku">${KAKU.map(k => `<option ${d.company.kaku === k ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
+      ${lv('pos', p, d)}
+      <div class="field"><label class="label">会社名（法人格を除く）${REQ}</label>${inp('company.name', d, 'placeholder="例：山田商事" autocomplete="organization"')}${errP('company.name')}</div>
+      <div class="field"><label class="label">会社名のフリガナ${REQ}</label>${inp('company.kana', d, 'placeholder="例：ヤマダショウジ"')}${errP('company.kana')}</div>
+      ${lv('cname', p, d)}
+      <div class="field"><label class="label">ご利用予定日${OPT}</label><input type="date" class="inp" data-b="company.date" value="${esc(d.company.date)}"><p class="hint">登記申請日・口座開設日などがお決まりの場合にご入力ください。納期を調整します。</p></div>
+      <div class="buyer-note">${ICON.info}<span>ご注文者さま（ご担当者・お届け先）の情報は、このあとの<b>ご注文手続き</b>で入力します。</span></div></section>`);
+  }
+  const gaijiP = `<div class="field"><label class="label">候補にない旧字体・外字のご希望${OPT}</label>${ta('gaiji', d, 'maxlength="300" placeholder="例：「﨑」の右上は「立」でお願いします。"')}<p class="hint">入力欄で表示できない文字は、ご注文後のメールで画像をお送りいただくこともできます。</p></div>`;
+  if (!p.isSet) {
+    const S0 = SEAL[p.seals[0]];
+    if (p.cat === 'p') secs.push(`<section class="fsec" id="f-eng">${H('印鑑に彫る文字')}<p class="fsec-desc">上のお名前から自動で入ります。彫る文字だけを自由に変えることもできます。</p>${textField(p, d, 0)}${lv('fd', p, d, 0)}${gaijiP}</section>`);
+    else secs.push(`<section class="fsec" id="f-eng">${H('印鑑に彫る内容')}<p class="fsec-desc">${S0.face}。会社名から自動で組み立てます。</p>${coFields(p, d, 0)}${lv('fd', p, d, 0)}</section>`);
+  } else {
+    secs.push(`<section class="fsec" id="f-seals">${H('一本ずつの指定')}
+      <p class="fsec-desc">${p.cat === 'p' ? 'お名前は上で入力した内容が使われます。<b>彫る文字・書体・希望運気・ケースを一本ずつ</b>選べます。' : '会社名は上で入力した内容が使われます。<b>一本ごとの彫刻内容</b>・書体・ケースを確認・指定してください。'}</p>
+      ${p.seals.map((sk, i) => sealCard(p, d, i)).join('')}
+      <div class="inc-mini"><b>標準で付くもの：</b>${caseList(p)[0].name}（朱肉付き）× ${p.seals.length}本分・化粧箱。ケースは一本ずつ、有料のケースに変更できます。</div>
+      ${p.cat === 'p' ? gaijiP : ''}</section>`);
+  }
+  if (p.cat === 'p') secs.push(`<section class="fsec">${H('印鑑に込める想い・願い', OPT)}<p class="fsec-desc">職人が字入れの参考にします。贈り物の場合は、贈る方へのお気持ちをお書きください。</p><div class="field">${ta('wish', d, 'maxlength="200" placeholder="例：春から社会人になる娘が、自分の名前に誇りをもって歩んでいけますように。"')}<p class="hint">200文字まで</p></div></section>`);
+  else secs.push(`<section class="fsec">${H('旧字体・外字・文字配置のご希望', OPT)}<p class="fsec-desc">入力欄で表示できない旧字体・外字や、文字の配置（社名の始まりの位置、行の分け方など）のご希望をお書きください。ご注文後のメールで画像をお送りいただくこともできます。</p><div class="field">${ta('gaiji', d, 'maxlength="300" placeholder="例：「髙」ははしごだかで。社名は右回りで、文字の間隔を均等にお願いします。"')}</div></section>`);
+  if (!p.isSet) {
+    secs.push(`<section class="fsec" id="f-luck">${H('希望運気', p.cat === 'c' ? OPT : REQ)}<p class="fsec-desc">${p.cat === 'p' ? '8つの運気から<b>最大3つ</b>、または「職人におまかせ」を選べます。職人がお名前の画数と字の配置で願いを込めます。' : '会社の願いを最大3つまで選べます。'}</p>${lv('luck', p, d, 0)}${errP('seals.0.luck')}</section>`);
+    secs.push(`<section class="fsec" id="f-case">${H('ケース・朱肉')}
+      <div class="inc-mini"><b>標準で付くもの（無料）：</b>${caseList(p)[0].name}（朱肉付き）・化粧箱</div>
+      <p class="sub-label" style="border:0;padding-top:0">ケース（別のケースに変更する場合は有料）</p>${lv('case', p, d, 0)}
+      <p class="sub-label">追加で選べる付属品（有料）</p>${lv('addons', p, d)}</section>`);
+  } else {
+    secs.push(`<section class="fsec">${H('朱肉・付属品', OPT)}<p class="fsec-desc">各ケースには朱肉が付いています。ご自宅用の朱肉やマットが必要な方はお選びください。</p>${lv('addons', p, d)}</section>`);
+  }
+  secs.push(`<section class="fsec">${H('贈り物・包装', OPT)}${lv('gift', p, d)}
+    <div data-show="gift.on">
+      <div class="field"><label class="label">のし</label><select class="inp" data-b="gift.noshi">${NOSHI.map(x => `<option ${d.gift.noshi === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+      <div class="field" data-show="!gift.noshi=なし"><label class="label">のしの名入れ（贈り主のお名前）${OPT}</label>${inp('gift.noshiName', d, 'placeholder="例：父・母より／山田太郎"')}</div>
+      <div class="field"><label class="label">メッセージカード<span class="opt-badge">無料・任意</span></label>${ta('gift.card', d, 'maxlength="100" placeholder="例：就職おめでとう。いつも応援しています。"')}<p class="hint">100文字まで。カードに印刷して同封します。</p></div>
+      <div class="field" data-show="gift.engrave"><label class="label">桐箱に刻印する文字${REQ}</label>${inp('gift.engraveText', d, 'maxlength="20" placeholder="例：祝 ご就職 花子へ"')}<p class="hint">20文字まで</p>${errP('gift.engraveText')}</div>
+    </div></section>`);
+  secs.push(`<section class="fsec">${H('印影（完成見本）の確認')}<p class="fsec-desc">彫刻の前に、職人が字入れした印影の見本をメールでお送りします。</p>${lv('proof', p, d)}</section>`);
+  return `<div class="narrow" data-form="${p.id}">
+  ${stepsInd(2)}
+  <div class="sel-sum">${ph(p.img, art.product(p, d.material))}<div><b>${esc(p.title)}</b><span>${MAT[d.material].name}｜${comboDetail(p, d.combo)}</span><span class="pr">${yen(basePrice(p, d.material, d.combo))}</span></div><a class="btn btn-line btn-sm" href="#/p/${p.id}">変更</a></div>
+  ${d.cartId ? '<div class="edit-note"><span>カートに入っている商品を編集しています。確認後「カートの内容を更新する」で反映されます。</span><button type="button" data-act="cancelEdit">編集をやめる</button></div>' : ''}
+  ${sc && sc.note ? `<div class="scene-ribbon" style="border-radius:12px;margin-top:12px">${ICON.gift}<span>「${sc.title}」向けに、${sc.note}を選択済みです。すべて変更できます。</span></div>` : ''}
+  <button type="button" class="demo-fill" data-act="demoFill">${ICON.pen} デモ用：入力例を自動で入れる</button>
+  ${secs.join('')}
+  <div class="fsec" id="f-price">${lv('price', p, d)}</div>
+  ${dev('名入れフォームはVeloで商品ページに組み込みます。入力内容は一本ごとに見出しを付けたテキストにまとめ、カートに追加する際の名入れ情報（カスタムテキスト）として保存します。運気・ケース・のし等の選択肢はWixのCMS（データベース）で管理し、コードを触らずに追加・変更できる形にします。有料のケース・朱肉・包装は「付属品」商品として同時にカートへ追加し、どの印鑑用かを名入れ情報に明記します（方式は既存ストアの設定を確認のうえ確定）。')}
+  <div class="buybar"><div class="buybar-info"><div class="buybar-sel">お見積り合計（税込）</div><div class="buybar-price" data-live="total">${LIVE.total(p, d)}</div></div><button type="button" class="btn btn-shu" data-act="confirm">入力内容を確認する</button></div>
+</div>`;
+}
+
+/* フォーム内で入力に合わせて書き換える部分 */
+const LIVE = {
+  rel: (p, d) => `<div class="chips">${RELATIONS.map(([k, l]) => chip(l, d.user.relation === k, `data-act="set" data-path="user.relation" data-v="${k}"`)).join('')}</div>`,
+  modes: (p, d, i) => { const s = d.seals[i]; return `<div class="chips modes">${[['full', 'フルネーム'], ['sei', '姓のみ'], ['mei', '名のみ']].map(([k, l]) => chip(l, s.mode === k, `data-act="mode" data-i="${i}" data-v="${k}"`)).join('')}${s.mode === 'custom' ? chip('自由入力', true, 'disabled') : ''}</div>`; },
+  chars: (p, d, i) => {
+    const s = d.seals[i], S0 = SEAL[s.sk], t = s.text || '';
+    return `<div class="engrave"><p class="engrave-line">${S0.short}に彫る文字：${t ? `<b>${esc(t)}</b>` : '<span class="muted">（未入力）</span>'}</p>${t ? `<div class="charbox">${charBoxes(t)}</div>` : ''}${itaiChips(`seals.${i}.text`, t)}</div>`;
+  },
+  fd: (p, d, i) => {
+    const s = d.seals[i], S0 = SEAL[s.sk];
+    return `<div class="field"><div class="label">書体</div><div class="chips">${FONTS.map(f => chip(f, s.font === f, `data-act="set" data-path="seals.${i}.font" data-v="${f}"`)).join('')}</div></div>
+      ${S0.cat === 'p' ? `<div class="field"><div class="label">文字の向き</div><div class="seg">${DIRS.map(([k, l]) => `<button type="button" class="${s.dir === k ? 'on' : ''}" data-act="set" data-path="seals.${i}.dir" data-v="${k}">${l}</button>`).join('')}</div></div>` : ''}`;
+  },
+  luck: (p, d, i) => {
+    const s = d.seals[i], n = s.luck.length;
+    return `<div class="chips">${LUCK[p.cat].map(v => chip(v, s.luck.includes(v), `data-act="luck" data-i="${i}" data-v="${v}"`, !s.luck.includes(v) && n >= 3 ? 'dis' : '')).join('')}</div>
+      <div class="luck-or">または</div>${chip('職人におまかせ', s.luckAuto, `data-act="luck" data-i="${i}" data-v="auto"`, 'chip-shu auto')}
+      <p class="luck-count">${s.luckAuto ? '職人がお名前に合わせて整えます' : n ? `選択中 <b>${n}</b>/3（あと${3 - n}つ選べます）` : '最大3つまで選べます'}</p>
+      ${p.isSet && i > 0 ? `<button type="button" class="link-btn" data-act="luckCopy" data-i="${i}">①と同じ運気にする</button>` : ''}`;
+  },
+  case: (p, d, i) => {
+    const s = d.seals[i], cur = caseOf(p, s.case);
+    return `<div class="opts">${caseList(p).map(c => `<button type="button" class="opt ${s.case === c.key ? 'on' : ''}" data-act="caseSet" data-i="${i}" data-v="${c.key}"><span class="radio"></span>${ph(CASE_IMG[c.key], art.caseArt(c.key), 'thumb-sm')}<span class="opt-main"><span class="opt-title">${c.name}</span><span class="opt-sub">${c.note}</span></span><span class="opt-price">${c.price ? '+' + yen(c.price) : '<span class="std-tag">標準</span>'}</span></button>`).join('')}</div>
+      ${cur.colors.length > 1 ? `<div class="field"><div class="label">ケースの色</div><div class="chips">${cur.colors.map(col => chip(col, s.caseColor === col, `data-act="set" data-path="seals.${i}.caseColor" data-v="${col}"`)).join('')}</div></div>` : ''}`;
+  },
+  addons: (p, d) => `<div class="opts">${ADDONS[p.cat].map(a => `<button type="button" class="opt ${d.addons.includes(a.key) ? 'on' : ''}" data-act="addon" data-v="${a.key}"><span class="check"></span>${ph(a.img, art.addonArt(a.key), 'thumb-sm')}<span class="opt-main"><span class="opt-title">${a.name}</span><span class="opt-sub">${a.note}</span></span><span class="opt-price">+${yen(a.price)}</span></button>`).join('')}</div>`,
+  gift: (p, d) => {
+    const g = d.gift;
+    return `<button type="button" class="switch-row ${g.on ? 'on' : ''}" data-act="toggle" data-path="gift.on"><span class="switch"></span><span><b>贈り物として包装する</b><small>のし・メッセージカード・桐箱を選べます</small></span></button>
+      ${g.on ? `<div class="field"><div class="label">包装</div><div class="opts">${WRAPS.map(w => `<button type="button" class="opt ${g.wrap === w.key ? 'on' : ''}" data-act="set" data-path="gift.wrap" data-v="${w.key}"><span class="radio"></span>${w.key === 'kiri' ? ph('IMG-GIFT-KIRI', art.addonArt('kiri'), 'thumb-sm') : ''}<span class="opt-main"><span class="opt-title">${w.name}</span></span><span class="opt-price">${w.price ? '+' + yen(w.price) : '無料'}</span></button>`).join('')}</div></div>
+      ${g.wrap === 'kiri' ? `<div class="field"><button type="button" class="switch-row ${g.engrave ? 'on' : ''}" data-act="toggle" data-path="gift.engrave"><span class="switch"></span><span><b>桐箱のふたにメッセージを刻印する</b><small>+${yen(ENGRAVE_PRICE)}・20文字まで</small></span></button></div>` : ''}` : ''}`;
+  },
+  proof: (p, d) => `<div class="opts">${[['yes', '完成見本を確認してから彫刻する', '無料・ご注文後1〜2営業日でメール送付／ご承認後5〜7営業日で発送', 'おすすめ'], ['no', '確認せず、職人におまかせ', '最短3営業日で発送（お急ぎの方向け）', '']].map(([k, t, s, tag]) => `<button type="button" class="opt ${d.proof === k ? 'on' : ''}" data-act="set" data-path="proof" data-v="${k}"><span class="radio"></span><span class="opt-main">${tag ? `<span class="opt-tag">${tag}</span>` : ''}<span class="opt-title">${t}</span><span class="opt-sub">${s}</span></span></button>`).join('')}</div>`,
+  pos: (p, d) => d.company.kaku.startsWith('その他')
+    ? '<p class="hint" style="margin-top:8px">法人格を含めた名称を「会社名」欄にご入力ください。</p>'
+    : `<div class="field"><div class="label">法人格の位置</div><div class="seg"><button type="button" class="${d.company.pos === 'pre' ? 'on' : ''}" data-act="set" data-path="company.pos" data-v="pre">前（${esc(d.company.kaku)}〇〇）</button><button type="button" class="${d.company.pos === 'post' ? 'on' : ''}" data-act="set" data-path="company.pos" data-v="post">後（〇〇${esc(d.company.kaku)}）</button></div></div>`,
+  cname: (p, d) => { const cn = companyFull(d.company); return `<div class="engrave"><p class="engrave-line">正式名称：${cn ? `<b class="co-name">${esc(cn)}</b>` : '<span class="muted">（会社名を入力してください）</span>'}</p>${itaiChips('company.name', d.company.name || '')}</div>`; },
+  cfmt: (p, d, i) => {
+    const s = d.seals[i];
+    return `<div class="field"><div class="label">会社名の後に付ける文字</div><div class="seg">${SUFFIX.map(x => `<button type="button" class="${s.suffix === x ? 'on' : ''}" data-act="set" data-path="seals.${i}.suffix" data-v="${x}">${x === 'なし' ? '付けない' : '「' + x + '」'}</button>`).join('')}</div></div>
+      <div class="field"><div class="label">文字の配置（縦の行数）</div><div class="seg">${LAYOUTS.map(([k, l]) => `<button type="button" class="${s.layout === k ? 'on' : ''}" data-act="set" data-path="seals.${i}.layout" data-v="${k}">${l}</button>`).join('')}</div></div>`;
+  },
+  cprev: (p, d, i) => {
+    const s = d.seals[i], S0 = SEAL[s.sk], sq = S0.shape === 'square';
+    const lines = sq ? `<b>${esc(s.face || '—')}</b><br><span class="muted">配置：${layoutLabel(s.layout)}</span>` : `外側：<b>${esc(s.outer || '—')}</b><br>中央：<b>${esc(centerText(s) || '—')}</b>`;
+    const custom = sq ? s.faceCustom : s.outerCustom;
+    return `<div class="co-preview">${sealDiagram(s.sk, s, true)}<div class="co-lines"><span class="muted" style="font-size:11px">${S0.short}に彫る文字</span><br>${lines}${custom ? `<br><button type="button" class="link-btn" data-act="autoBack" data-i="${i}">会社名からの自動入力に戻す</button>` : ''}</div></div>
+      <p class="diag-note">配置の図解です。実際の書体・字形・バランスは職人が整えます。</p>${itaiChips(sq ? `seals.${i}.face` : `seals.${i}.outer`, sq ? s.face : s.outer)}`;
+  },
+  price: (p, d) => `<div class="pricebox"><h3>お見積り</h3><dl>${priceLines(p, d).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${yen(v)}</dd>`).join('')}</dl><div class="price-total"><span>合計（税込）</span><b>${yen(totalOf(p, d))}</b></div><p class="hint">送料はカートで計算します（${yen(SHOP.freeShip)}以上で送料無料）。</p></div>`,
+  total: (p, d) => yen(totalOf(p, d))
+};
+
+/* 入力チェック */
+function validate(p, d) {
+  const E = [];
+  if (p.cat === 'p') {
+    if (!d.user.sei.trim()) E.push({ path: 'user.sei', msg: '姓を入力してください' });
+    if (!d.user.mei.trim()) E.push({ path: 'user.mei', msg: '名を入力してください' });
+    ['seiKana', 'meiKana'].forEach(k => { const v = (d.user[k] || '').trim(); if (!v) E.push({ path: 'user.' + k, msg: 'ふりがなを入力してください' }); else if (!/^[ぁ-ゖー\s　]+$/.test(v)) E.push({ path: 'user.' + k, msg: 'ふりがなは、ひらがなで入力してください' }); });
+  } else {
+    if (!d.company.name.trim()) E.push({ path: 'company.name', msg: '会社名を入力してください' });
+    const v = (d.company.kana || '').trim();
+    if (!v) E.push({ path: 'company.kana', msg: 'フリガナを入力してください' });
+    else if (!/^[ァ-ヶーぁ-ゖ\s　・A-Za-z0-9Ａ-Ｚａ-ｚ０-９]+$/.test(v)) E.push({ path: 'company.kana', msg: 'フリガナはカタカナで入力してください' });
+  }
+  d.seals.forEach((s, i) => {
+    const S0 = SEAL[s.sk], b = `seals.${i}`;
+    if (S0.cat === 'p') {
+      if (!s.text.trim()) E.push({ path: b + '.text', msg: `${S0.short}に彫る文字を入力してください` });
+      if (!s.luck.length && !s.luckAuto) E.push({ path: b + '.luck', msg: '希望運気を1つ以上選ぶか、「職人におまかせ」を選んでください' });
+    } else if (S0.shape === 'square') { if (!s.face.trim()) E.push({ path: b + '.face', msg: '印面の文字を入力してください' }); }
+    else {
+      if (!s.outer.trim()) E.push({ path: b + '.outer', msg: '外側の文字を入力してください' });
+      if (!centerText(s).trim()) E.push({ path: b + '.center', msg: '中央の文字を入力してください' });
+    }
+  });
+  if (d.gift.engrave && !d.gift.engraveText.trim()) E.push({ path: 'gift.engraveText', msg: '刻印する文字を入力してください' });
+  return E;
+}
+function showErrs(root, E) {
+  $$('[data-err-for]', root).forEach(e => { e.textContent = ''; });
+  $$('.err-on', root).forEach(e => e.classList.remove('err-on'));
+  E.forEach(er => { const e = root.querySelector(`[data-err-for="${er.path}"]`); if (e) e.textContent = er.msg; const i = root.querySelector(`[data-b="${er.path}"]`); if (i) i.classList.add('err-on'); });
+}
+function revalidate(c) {
+  if (!c.root.querySelector('.err:not(:empty)')) return;
+  const bad = new Set(validate(c.p, c.d).map(e => e.path));
+  $$('[data-err-for]', c.root).forEach(e => { if (e.textContent && !bad.has(e.dataset.errFor)) { e.textContent = ''; const i = c.root.querySelector(`[data-b="${e.dataset.errFor}"]`); if (i) i.classList.remove('err-on'); } });
+}
+
+/* =========================================================
+   確認・カート・受注で共通の表示
+   ========================================================= */
+function whoBlock(p, d) {
+  if (p.cat === 'p') { const u = d.user; return `<div class="who"><span class="k">使う方</span><b>${esc(u.sei)} ${esc(u.mei)}</b>（${esc(u.seiKana)} ${esc(u.meiKana)}）<br><span class="k">ご購入者さまとのご関係</span>${relLabel(u.relation)}</div>`; }
+  const c = d.company;
+  return `<div class="who"><span class="k">会社名（正式名称）</span><b>${esc(companyFull(c))}</b>（${esc(c.kana)}）${c.date ? `<br><span class="k">ご利用予定日</span>${esc(c.date)}` : ''}</div>`;
+}
+function kvSeal(p, d, i) {
+  const s = d.seals[i], S0 = SEAL[s.sk], c = caseOf(p, s.case);
+  return `<dl class="kv"><dt>書体</dt><dd>${esc(s.font)}</dd>${S0.cat === 'p' ? `<dt>文字の向き</dt><dd>${dirLabel(s.dir)}</dd>` : ''}${S0.shape === 'square' ? `<dt>文字の配置</dt><dd>${layoutLabel(s.layout)}</dd>` : ''}<dt>希望運気</dt><dd>${esc(luckText(s, p))}</dd><dt>ケース</dt><dd>${esc(caseText(p, s))} ${c.price ? `<span class="plus">+${yen(c.price)}</span>` : '<span class="std-tag">標準</span>'}</dd></dl>`;
+}
+function sealBlock(p, d, i) {
+  const s = d.seals[i], S0 = SEAL[s.sk], size = p.combos[d.combo][i];
+  const eng = S0.cat === 'p' ? [[`${S0.short}に彫る文字`, s.text]] : S0.shape === 'square' ? [['印面の文字', s.face]] : [['外側の文字', s.outer], ['中央の文字', centerText(s)]];
+  return `<div class="sealblk"><div class="sealblk-h">${p.isSet ? `<span class="sealno">${i + 1}</span>` : ''}<b>${esc(S0.short)}</b><span>${MAT[d.material].name}・${mm(size)}${shapeLabel(s.sk)}</span></div>
+    ${eng.map(([k, v]) => `<div class="engr"><span class="engr-k">${k}</span><span class="engr-v">${esc(v || '—')}</span></div>`).join('')}${kvSeal(p, d, i)}</div>`;
+}
+function extrasBlock(p, d) {
+  const rows = [];
+  if (d.wish) rows.push(['想い・願い', esc(d.wish)]);
+  if (d.gaiji) rows.push(['旧字体・外字・配置', esc(d.gaiji)]);
+  rows.push(['追加の付属品', d.addons.length ? d.addons.map(k => { const a = ADDONS[p.cat].find(x => x.key === k); return `${a.name} <span class="plus">+${yen(a.price)}</span>`; }).join('<br>') : 'なし']);
+  if (d.gift.on) {
+    const w = WRAPS.find(x => x.key === d.gift.wrap);
+    let g = esc(w.name) + (w.price ? ` <span class="plus">+${yen(w.price)}</span>` : '');
+    if (d.gift.noshi !== 'なし') g += `<br>のし：${esc(d.gift.noshi)}${d.gift.noshiName ? `（${esc(d.gift.noshiName)}）` : ''}`;
+    if (d.gift.card) g += `<br>カード：${esc(d.gift.card)}`;
+    if (d.gift.engrave) g += `<br>桐箱刻印：${esc(d.gift.engraveText)} <span class="plus">+${yen(ENGRAVE_PRICE)}</span>`;
+    rows.push(['贈り物・包装', g]);
+  } else rows.push(['贈り物・包装', 'なし（化粧箱）']);
+  rows.push(['印影の確認', d.proof === 'yes' ? '完成見本を確認してから彫刻' : '確認なし（職人におまかせ・最短発送）']);
+  return `<div class="extras"><dl class="kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>`;
+}
+const histBlock = h => h && h.length ? `<div class="hist">${ICON.pen} お客さまによる文字の修正<br>${h.map(x => `${esc(x.label)}：<s>${esc(x.from)}</s> → <b>${esc(x.to)}</b>`).join('<br>')}</div>` : '';
+
+/* 確認画面（モーダル） */
+function cfSeal(p, d, i) {
+  const s = d.seals[i], S0 = SEAL[s.sk], size = p.combos[d.combo][i];
+  const f = S0.cat === 'p' ? 'text' : S0.shape === 'square' ? 'face' : 'outer';
+  let eng;
+  if (S0.cat === 'p') eng = `<div class="cf-eng"><p class="engrave-line">${S0.short}に彫る文字：<b>${esc(s.text)}</b></p><div class="charbox lg">${charBoxes(s.text)}</div></div>`;
+  else if (S0.shape === 'square') eng = `<div class="cf-eng"><p class="engrave-line">${S0.short}に彫る文字：<b>${esc(s.face)}</b></p><div class="charbox sm">${charBoxes(s.face)}</div><p class="engrave-line" style="margin-top:6px;font-size:12px">配置：${layoutLabel(s.layout)}</p></div>`;
+  else eng = `<div class="cf-eng"><p class="engrave-line">${S0.short}に彫る文字</p><p class="engrave-line">外側：<b>${esc(s.outer)}</b></p><div class="charbox sm">${charBoxes(s.outer)}</div><p class="engrave-line" style="margin-top:8px">中央：<b>${esc(centerText(s))}</b></p><div class="charbox sm">${charBoxes(centerText(s))}</div></div>`;
+  return `<div class="cf-seal"><div class="sealblk-h">${p.isSet ? `<span class="sealno">${i + 1}</span>` : ''}<b>${S0.short}</b><span>${MAT[d.material].name}・${mm(size)}${shapeLabel(s.sk)}</span></div>${eng}${kvSeal(p, d, i)}
+    <button type="button" class="btn btn-line btn-sm btn-block" data-act="fixText" data-i="${i}" data-f="${f}">${ICON.pen} 文字だけ修正する<small>（素材・サイズ・ケースはそのまま）</small></button></div>`;
+}
+function openConfirm(p, d) {
+  const body = `<p class="cf-lead">彫る文字は、入力いただいたとおりのテキストで表示しています。<b>旧字体・異体字</b>（黄色の文字）もこの表示でご確認ください。</p>
+    ${whoBlock(p, d)}${d.seals.map((s, i) => cfSeal(p, d, i)).join('')}${extrasBlock(p, d)}<div class="box">${LIVE.price(p, d)}</div>
+    ${dev('確認画面はVeloで表示します。「文字だけ修正」は入力欄へ戻るだけなので、素材・サイズ・ケースなどの選択状態はそのまま保持されます。')}`;
+  openSheet('ご注文内容の確認', body, `<button type="button" class="btn btn-shu btn-block" data-act="addCart">${d.cartId ? 'カートの内容を更新する' : 'この内容でカートに入れる'}</button><button type="button" class="btn btn-ghost btn-block" data-act="close">入力画面に戻る</button>`);
+}
+
+/* =========================================================
+   画面：カート
+   ========================================================= */
+function cartItem(it) {
+  const p = P[it.pid], d = it.d;
+  return `<article class="citem" data-item="${it.id}">
+    <div class="citem-h">${ph(p.img, art.product(p, d.material))}<div class="citem-t"><b>${esc(p.title)}</b><span>${MAT[d.material].name}｜${comboLabel(p, d.combo)}</span></div><b class="citem-p">${yen(it.price)}</b></div>
+    ${whoBlock(p, d)}${d.seals.map((s, i) => sealBlock(p, d, i)).join('')}${extrasBlock(p, d)}${histBlock(it.history)}
+    <div class="citem-act"><button type="button" class="btn btn-shu btn-sm" data-act="cartEditText" data-id="${it.id}">${ICON.pen} 彫刻文字を修正</button><button type="button" class="btn btn-line btn-sm" data-act="cartEditAll" data-id="${it.id}">その他の内容を変更</button><button type="button" class="btn-txt" data-act="cartRemove" data-id="${it.id}">削除</button></div>
+    <details class="store-view"><summary>店舗にはこの内容で届きます（プロトタイプの説明）</summary><pre class="otext">${esc(orderText(p, d))}</pre></details>
+  </article>`;
+}
+const totalsHTML = t => `<dl><dt>商品小計</dt><dd>${yen(t.sub)}</dd><dt>送料</dt><dd>${t.shipFee ? yen(t.shipFee) : '無料'}</dd>${t.codFee ? `<dt>代金引換手数料</dt><dd>${yen(t.codFee)}</dd>` : ''}<dt class="grand">合計（税込）</dt><dd class="grand">${yen(t.total)}</dd></dl>`;
+function vCart() {
+  if (!S.cart.length) {
+    return `<div class="narrow">${ckSteps(1)}<div class="empty"><h1>カートは空です</h1><p>商品を選んで、名入れ内容を入力してください。</p><a class="btn btn-shu" href="#/">ショップトップへ</a><button type="button" class="btn btn-line" data-act="demoCart">デモ：サンプル注文をカートに入れる</button><p class="hint">個人3本セット（実印「山田花子」・銀行印「花子」・認印「山田」）と、会社2本セットが入ります。</p></div></div>`;
+  }
+  const t = totals(S.cart, 'card');
+  return `<div class="narrow">${ckSteps(1)}<h1 class="page-h">カート<small>${S.cart.length}点</small></h1>
+    <p class="step-desc">一本ごとの用途・素材・サイズ・彫刻内容・付属品をご確認ください。<b>彫刻文字は、選んだ素材やケースを保ったまま修正</b>できます。</p>
+    ${S.cart.map(cartItem).join('')}
+    <div class="box totals">${totalsHTML(t)}${t.sub < SHOP.freeShip ? `<p class="free-hint">あと${yen(SHOP.freeShip - t.sub)}で送料無料です</p>` : ''}</div>
+    <p style="text-align:center"><a class="link" href="#/">お買い物を続ける</a></p>
+    ${dev('Wix標準のカートページには行ごとの独自ボタンを追加しにくいため、この「名入れ内容の確認・修正」はカート前の確認ページ（Velo）として提供し、標準カートにも名入れ情報を表示します。修正時は同じ商品・同じ選択肢のまま、新しい名入れ内容のカート行に差し替えます。')}
+    <div class="buybar"><div class="buybar-info"><div class="buybar-sel">お支払い合計（税込）</div><div class="buybar-price">${yen(t.total)}</div></div><a class="btn btn-shu" href="#/checkout">ご注文手続きへ ${ICON.arrow}</a></div></div>`;
+}
+let EDIT = null;
+function openTextEdit(id) {
+  const it = S.cart.find(x => x.id === id); if (!it) return;
+  const p = P[it.pid]; EDIT = { id, pid: p.id, d: clone(it.d) }; const d = EDIT.d;
+  const kept = `<div class="who"><span class="k">そのまま保持される内容</span><br>${MAT[d.material].name}・${comboDetail(p, d.combo)}<br>${d.seals.map((s, i) => `${sealLabel(p, i)}：${esc(caseText(p, s))}`).join('<br>')}</div>`;
+  const body = `<div data-edit="1"><p class="cf-lead">彫刻する文字だけを修正できます。素材・サイズ・ケース・付属品などの選択は<b>変わりません</b>。</p>${kept}
+    ${d.seals.map((s, i) => `<div class="sealblk"><div class="sealblk-h">${p.isSet ? `<span class="sealno">${i + 1}</span>` : ''}<b>${SEAL[s.sk].short}</b><span>${MAT[d.material].name}・${mm(p.combos[d.combo][i])}</span></div>${SEAL[s.sk].cat === 'p' ? textField(p, d, i) : coFields(p, d, i)}</div>`).join('')}</div>`;
+  openSheet('彫刻文字の修正', body, '<button type="button" class="btn btn-shu btn-block" data-act="editSave">この文字で更新する</button><button type="button" class="btn btn-ghost btn-block" data-act="close">キャンセル</button>');
+  const root = $('[data-edit]'); if (root) live({ kind: 'edit', root, p, d });
+}
+
+/* =========================================================
+   画面：ご注文手続き・完了
+   ========================================================= */
+function vCheckout() {
+  if (!S.cart.length) return vCart();
+  const t = totals(S.cart, 'card');
+  const F = (name, label, attrs = '', req = true, hint = '') => `<div class="field"><label class="label">${label}${req ? '<span class="req">必須</span>' : '<span class="opt-badge">任意</span>'}</label><input class="inp" name="${name}" ${attrs}>${hint ? `<p class="hint">${hint}</p>` : ''}<p class="err" data-err-for="ck.${name}"></p></div>`;
+  const days = []; const base = new Date(); base.setDate(base.getDate() + 9);
+  for (let i = 0; i < 14; i++) { const x = new Date(base); x.setDate(base.getDate() + i); days.push(`${x.getMonth() + 1}/${x.getDate()}（${'日月火水木金土'[x.getDay()]}）`); }
+  return `<div class="narrow">${ckSteps(2)}<h1 class="page-h">ご注文手続き</h1>
+  <div class="proto-note">実際のサイトでは、この画面はWix標準のチェックアウトになります。入力項目と決済画面は、Wixの仕様と貴店の決済のご契約に合わせます。</div>
+  <button type="button" class="demo-fill" data-act="ckFill">${ICON.pen} デモ用：入力例を自動で入れる</button>
+  <form id="ckForm" novalidate onsubmit="return false">
+    <section class="fsec"><h2 class="fsec-h"><span class="n">1</span>ご購入者さま</h2><p class="fsec-desc">ご注文者さまの情報です。印鑑を使う方と違っていてもかまいません。</p>
+      ${F('name', 'お名前', 'placeholder="例：山田 太郎" autocomplete="name"')}${F('kana', 'ふりがな', 'placeholder="例：やまだ たろう"')}${F('email', 'メールアドレス', 'type="email" placeholder="例：taro@example.com" autocomplete="email"', true, '完成見本（印影）もこのアドレスにお送りします')}${F('tel', '電話番号', 'type="tel" placeholder="例：090-1234-5678" autocomplete="tel"')}${F('zip', '郵便番号', 'inputmode="numeric" placeholder="例：100-0001" autocomplete="postal-code"')}${F('addr', 'ご住所', 'placeholder="例：東京都千代田区〇〇1-2-3" autocomplete="street-address"')}</section>
+    <section class="fsec"><h2 class="fsec-h"><span class="n">2</span>お届け先</h2>
+      <label class="radio-row"><input type="radio" name="shipTo" value="same" checked> ご購入者さまと同じ</label>
+      <label class="radio-row"><input type="radio" name="shipTo" value="other"> 別のお届け先（贈り先など）</label>
+      <div id="shipOther" hidden>${F('sname', 'お届け先のお名前', 'placeholder="例：山田 花子"')}${F('stel', 'お届け先の電話番号', 'type="tel"', false)}${F('szip', '郵便番号', 'inputmode="numeric"')}${F('saddr', 'ご住所')}
+        <label class="radio-row"><input type="checkbox" name="noPrice" checked> 金額のわかる明細書を同梱しない</label></div>
+      <div class="field"><label class="label">お届け希望日<span class="opt-badge">任意</span></label><select class="inp" name="date"><option value="">指定なし（最短でお届け）</option>${days.map(x => `<option>${x}</option>`).join('')}</select><p class="hint">完成見本のご承認後、5〜7営業日で発送します。</p></div></section>
+    <section class="fsec"><h2 class="fsec-h"><span class="n">3</span>お支払い方法</h2>
+      ${Object.entries(PAY).map(([k, l], i) => `<label class="radio-row"><input type="radio" name="pay" value="${k}" ${i === 0 ? 'checked' : ''}> ${l}${k === 'cod' ? `<small>手数料 ${yen(SHOP.cod)}</small>` : ''}</label>`).join('')}</section>
+    <section class="fsec"><h2 class="fsec-h"><span class="n">4</span>ご注文内容</h2>
+      ${S.cart.map(it => { const p = P[it.pid]; return `<div class="ck-item"><b>${esc(p.title)}</b>（${MAT[it.d.material].name}・${comboLabel(p, it.d.combo)}）<span style="float:right;font-weight:700">${yen(it.price)}</span><ul>${it.d.seals.map(s => `<li>${esc(engraveLine(s))}</li>`).join('')}</ul></div>`; }).join('')}
+      <div class="totals" id="ckTotals" style="margin-top:10px">${totalsHTML(t)}</div></section>
+  </form>
+  <div class="buybar"><div class="buybar-info"><div class="buybar-sel">お支払い合計（税込）</div><div class="buybar-price" id="ckTotal">${yen(t.total)}</div></div><button type="button" class="btn btn-shu" data-act="placeOrder">注文を確定する</button></div></div>`;
+}
+function vComplete(no) {
+  const o = S.orders.find(x => String(x.no) === String(no));
+  if (!o) return vNotFound();
+  return `<div class="narrow done">${ckSteps(3)}<div style="height:24px"></div><div class="done-mark">${ICON.check}</div><h1>ご注文ありがとうございました</h1><p>ご注文番号 <b>#${o.no}</b>（テスト注文）</p>
+    <div class="box"><h3>このあとの流れ</h3><ol class="flow-list"><li>ご注文確認メールをお送りします</li><li>1〜2営業日以内に、印影の完成見本をメールでお送りします</li><li>内容をご確認・ご承認いただいたら、職人が彫刻を始めます</li><li>ご承認後5〜7営業日で発送します</li></ol></div>
+    <a class="btn btn-ink btn-block" href="#/admin/${o.no}">店舗側の受注画面で確認する（プロトタイプ）</a><a class="btn btn-line btn-block" href="#/">ショップトップへ戻る</a></div>`;
+}
+
+/* =========================================================
+   画面：受注管理（店舗側）
+   ========================================================= */
+function admItem(o, it, k) {
+  const p = P[it.pid], d = it.d;
+  return `<div class="adm-item"><div class="adm-item-h"><span class="ix">商品 ${k + 1}</span><b>${esc(p.title)}</b><span class="pr">${yen(it.price)}</span><small>${MAT[d.material].name}・${comboDetail(p, d.combo)}</small></div>
+    ${whoBlock(p, d)}
+    <div class="adm-seals">${d.seals.map((s, i) => {
+      const S0 = SEAL[s.sk], size = p.combos[d.combo][i];
+      const eng = S0.cat === 'p' ? `<div class="adm-eng"><small>彫る文字</small>${esc(s.text)}</div>` : S0.shape === 'square' ? `<div class="adm-eng"><small>印面の文字</small>${esc(s.face)}</div>` : `<div class="adm-eng"><small>外側</small>${esc(s.outer)}</div><div class="adm-eng" style="font-size:18px"><small>中央</small>${esc(centerText(s))}</div>`;
+      return `<div class="adm-seal"><div class="adm-seal-h">${p.isSet ? `<span class="sealno">${i + 1}</span>` : ''}${S0.short}<span>${MAT[d.material].name}・${mm(size)}${shapeLabel(s.sk)}</span></div>${eng}${kvSeal(p, d, i)}</div>`;
+    }).join('')}</div>
+    ${extrasBlock(p, d)}${histBlock(it.history)}
+    <details class="store-view" open><summary>名入れ情報（Wixの注文詳細に表示されるテキスト）</summary><pre class="otext">${esc(orderText(p, d))}</pre></details></div>`;
+}
+function vAdmin(no) {
+  const o = S.orders.find(x => String(x.no) === String(no)) || S.orders[0];
+  const shipTxt = x => x.ship.same ? 'ご購入者さまと同じ' : `${esc(x.ship.name)} 様<br>〒${esc(x.ship.zip)} ${esc(x.ship.addr)}${x.ship.tel ? '<br>' + esc(x.ship.tel) : ''}`;
+  return `<div class="adm"><div class="adm-bar"><a href="#/">← ショップへ</a><b>受注管理</b><span class="adm-tag">店舗側の画面イメージ</span></div><div class="adm-in">
+    <div class="proto-note" style="background:#fff">お客さまがカートで確認した内容が、店舗側でも<b>一本ごとに同じ組み合わせのまま</b>読み取れることを確認する画面です。実際はWixの「注文」管理画面の注文詳細に、各商品の下段の「名入れ情報」の形式で表示されます。</div>
+    <div class="adm-list">${S.orders.map(x => `<a href="#/admin/${x.no}" class="adm-oi ${x === o ? 'on' : ''}"><b>#${x.no}${x.test ? ' <span class="new">テスト注文</span>' : ''}</b><span>${fmtDate(x.at)}</span><span>${esc(x.buyer.name)} 様</span><span>${x.items.map(i => P[i.pid].title).join('、')}</span><b>${yen(x.total)}</b></a>`).join('')}</div>
+    ${o ? `<div class="adm-detail"><div class="adm-h"><h2>注文 #${o.no}</h2><span class="st">${esc(o.status)}</span><span class="st st-y">印影作成待ち</span><time>${fmtDate(o.at)}</time></div>
+      <div class="adm-cards"><div class="adm-card"><h4>ご購入者</h4>${esc(o.buyer.name)}（${esc(o.buyer.kana)}）<br>${esc(o.buyer.email)}<br>${esc(o.buyer.tel)}<br>〒${esc(o.buyer.zip)} ${esc(o.buyer.addr)}</div>
+      <div class="adm-card"><h4>お届け先</h4>${shipTxt(o)}${!o.ship.same && o.ship.noPrice ? '<br><span class="flag-s">金額のわかる明細書を同梱しない</span>' : ''}${o.date ? `<br>お届け希望日：${esc(o.date)}` : ''}</div>
+      <div class="adm-card"><h4>お支払い・合計</h4>${PAY[o.pay]}<br>商品小計 ${yen(o.sub)}／送料 ${o.shipFee ? yen(o.shipFee) : '無料'}${o.codFee ? `／代引手数料 ${yen(o.codFee)}` : ''}<br>合計 <b>${yen(o.total)}</b></div></div>
+      ${o.items.map((it, k) => admItem(o, it, k)).join('')}
+      <div class="adm-actions"><button type="button" class="btn btn-ink btn-sm" data-act="adminPrint" data-no="${o.no}">${ICON.print} 彫刻作業指示書を印刷</button></div>
+      ${dev('Wixの注文詳細画面には、商品行ごとに名入れ情報（テキスト）が表示されます。作業指示書の印刷ページは、必要に応じてVeloのダッシュボードページとして追加できます。')}</div>` : '<p>注文はまだありません。</p>'}
+  </div></div>`;
+}
+function printSheet(o) {
+  let h = `<div class="ps-head">彫刻作業指示書　注文 #${o.no}（${fmtDate(o.at)}）　ご購入者：${esc(o.buyer.name)} 様</div>`;
+  o.items.forEach((it, k) => {
+    const p = P[it.pid], d = it.d;
+    d.seals.forEach((s, i) => {
+      const S0 = SEAL[s.sk], size = p.combos[d.combo][i];
+      const eng = S0.cat === 'p' ? esc(s.text) : S0.shape === 'square' ? esc(s.face) : `外側：${esc(s.outer)}<br>中央：${esc(centerText(s))}`;
+      h += `<div class="ps"><h2>商品${k + 1}：${esc(p.title)}　${p.isSet ? `${i + 1}本目／全${d.seals.length}本　` : ''}${esc(S0.name)}</h2><div class="eng">${eng}</div>
+        <table><tr><th>素材・サイズ</th><td>${MAT[d.material].name}・${mm(size)}${shapeLabel(s.sk)}</td></tr><tr><th>書体・向き</th><td>${esc(s.font)}${S0.cat === 'p' ? '／' + dirLabel(s.dir) : ''}${S0.shape === 'square' ? '／配置：' + layoutLabel(s.layout) : ''}</td></tr>
+        <tr><th>${p.cat === 'p' ? '使う方' : '会社名'}</th><td>${p.cat === 'p' ? `${esc(d.user.sei)} ${esc(d.user.mei)}（${esc(d.user.seiKana)} ${esc(d.user.meiKana)}）` : `${esc(companyFull(d.company))}（${esc(d.company.kana)}）`}</td></tr>
+        <tr><th>希望運気</th><td>${esc(luckText(s, p))}</td></tr><tr><th>ケース</th><td>${esc(caseText(p, s))}</td></tr>
+        ${d.wish ? `<tr><th>想い・願い</th><td>${esc(d.wish)}</td></tr>` : ''}${d.gaiji ? `<tr><th>旧字体・外字・配置</th><td>${esc(d.gaiji)}</td></tr>` : ''}
+        <tr><th>印影確認</th><td>${d.proof === 'yes' ? '完成見本をメールで確認' : '確認なし（おまかせ）'}</td></tr></table>
+        <div class="chk">□ 字入れ　□ 完成見本送付　□ お客さま承認　□ 彫刻　□ 仕上げ　□ 検品</div></div>`;
+    });
+  });
+  $('#printArea').innerHTML = h;
+  window.print();
+}
+
+/* =========================================================
+   画面：購入案内（3ページ）
+   ========================================================= */
+function vGuide() {
+  const cats = [...new Set(FAQ.map(f => f.cat))];
+  const sec = (id, t) => `<h2 id="${id}">${t}</h2>`;
+  return `<div class="narrow doc"><nav class="crumb" style="padding-left:0"><a href="#/">ショップトップ</a> › ご利用ガイド・よくある質問</nav><h1>ご利用ガイド・よくある質問</h1>
+  <div class="toc">${[['g-flow', 'ご注文の流れ'], ['g-name', '名入れについて'], ['g-opt', '付属品・ギフト'], ['g-pay', 'お支払い'], ['g-ship', '送料・納期'], ['g-faq', 'よくある質問']].map(([id, t]) => `<button type="button" data-act="scroll" data-to="${id}">${t}</button>`).join('')}</div>
+  ${sec('g-flow', 'ご注文の流れ')}<ol class="flow-list"><li><b>商品を選ぶ</b>：用途（実印・銀行印など）を選び、素材とサイズを決めます。</li><li><b>名入れ</b>：使う方のお名前・ふりがなと、実際に彫る文字を入力します（会社印は正式な会社名を一度だけ入力）。</li><li><b>確認</b>：彫る文字を一字ずつ確認します。直したい文字だけを、素材・サイズ・ケースを保ったまま修正できます。</li><li><b>ご注文</b>：カートで一本ごとの内容を確かめ、ご注文手続きへ進みます。</li><li><b>完成見本の確認</b>：1〜2営業日以内に、職人が字入れした印影をメールでお送りします。</li><li><b>彫刻・発送</b>：ご承認後、職人が彫刻し、5〜7営業日で発送します。</li></ol>
+  ${sec('g-name', '名入れについて')}<h3>彫る文字の目安</h3>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>印鑑</th><th>一般的な彫り方</th></tr></thead><tbody><tr><th>実印</th><td>フルネーム（縦書き）</td></tr><tr><th>銀行印</th><td>姓のみ、または名のみ（女性は名のみ・横書きも人気）</td></tr><tr><th>認印・仕事印</th><td>姓のみ</td></tr><tr><th>会社実印</th><td>外側に会社名、中央に役職名（代表取締役印など）</td></tr><tr><th>会社銀行印</th><td>外側に会社名、中央に「銀行之印」</td></tr><tr><th>会社角印</th><td>会社名＋「之印」を四角く配置</td></tr><tr><th>会社認印</th><td>外側に会社名、中央に「之印」や部署名</td></tr></tbody></table></div>
+  <h3>旧字体・外字について</h3><p>入力欄で「髙」「﨑」などの候補を選べます。候補にない文字は「旧字体・外字のご希望」欄にご記入いただくか、ご注文後のメールで画像をお送りください。</p>
+  <h3>印影（完成見本）の確認</h3><p>彫刻前に完成見本をメールでお送りし、ご承認いただいてから彫刻します（無料）。お急ぎの場合は「確認なし（職人におまかせ）」で最短3営業日発送も選べます。</p>
+  ${sec('g-opt', '付属品・ギフト')}
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><th>標準で付くもの</th><td>朱肉付きスタンダードケース（印鑑の本数分）・化粧箱・完成見本の確認</td></tr><tr><th>ケースの変更</th><td>本革 +${yen(2200)}／ちりめん和柄 +${yen(1650)}／黒檀調 +${yen(3300)}（会社印は本革 +${yen(2750)}／黒檀調 +${yen(3850)}）</td></tr><tr><th>朱肉・マット</th><td>高級練朱肉 +${yen(1980)}（会社用大型 +${yen(2750)}）／捺印マット +${yen(880)}</td></tr><tr><th>ギフト</th><td>ギフト包装（無料）／桐箱・風呂敷包み +${yen(2200)}／のし（名入れ可）／メッセージカード（無料）／桐箱への刻印 +${yen(ENGRAVE_PRICE)}</td></tr></tbody></table></div>
+  <p class="hint">贈り先へ直接お届けする場合、金額のわかる明細書は同梱しません。</p>
+  ${sec('g-pay', 'お支払い')}<ul class="dot"><li>クレジットカード</li><li>銀行振込（前払い）※振込手数料はお客さまのご負担です</li><li>代金引換（手数料${yen(SHOP.cod)}）</li></ul>
+  ${sec('g-ship', '送料・納期')}<ul class="dot"><li>送料：全国一律${yen(SHOP.ship)}（税込）。商品合計${yen(SHOP.freeShip)}以上で送料無料</li><li>納期：完成見本のご承認後5〜7営業日で発送（確認なしの場合は最短3営業日）</li><li>会社印は「ご利用予定日」に合わせて調整します</li></ul>
+  ${sec('g-faq', 'よくある質問')}${cats.map(c => `<h3 class="faq-cat">${c}</h3>${faqHTML(FAQ.filter(f => f.cat === c))}`).join('')}
+  <div class="proto-note">文面はプロトタイプ用のサンプルです。貴店の実際の運用（納期・送料・決済・返品条件）に合わせて作成します。</div></div>`;
+}
+function vLaw() {
+  const rows = [['販売業者', '［貴店の正式名称］'], ['運営統括責任者', '［代表者名］'], ['所在地', '［所在地］'], ['電話番号', '［電話番号］（受付時間 平日10:00〜17:00）'], ['メールアドレス', '［メールアドレス］'], ['販売価格', '各商品ページに税込価格で表示しています'], ['商品代金以外の必要料金', `送料：全国一律${yen(SHOP.ship)}（商品合計${yen(SHOP.freeShip)}以上で無料）／代金引換手数料：${yen(SHOP.cod)}／銀行振込手数料：お客さま負担`], ['お支払い方法', 'クレジットカード、銀行振込（前払い）、代金引換'], ['お支払い時期', 'クレジットカード：ご注文時／銀行振込：ご注文後7日以内／代金引換：商品お受け取り時'], ['商品の引渡時期', '完成見本（印影）のご承認後、5〜7営業日以内に発送します'], ['返品・交換', 'お名前を彫刻する受注生産品のため、お客さま都合による返品・交換はお受けできません。誤字・破損など当店の責任による不具合は、商品到着後10日以内にご連絡ください。無償で彫り直し・交換いたします。'], ['キャンセル', '彫刻開始前（完成見本のご承認前）まで承ります。彫刻開始後のキャンセルはお受けできません。'], ['注文内容の変更', '完成見本のご承認前まで承ります。金額が変わる場合は差額をご案内します。']];
+  return `<div class="narrow doc"><nav class="crumb" style="padding-left:0"><a href="#/">ショップトップ</a> › 特定商取引法に基づく表記</nav><h1>特定商取引法に基づく表記<span class="sample">サンプル</span></h1>
+    <div class="tbl-wrap" style="margin-top:14px"><table class="tbl law"><tbody>${rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table></div>
+    <div class="proto-note">［ ］内は貴店の情報に差し替えます。返品・キャンセル条件は貴店の運用に合わせて確定します。</div></div>`;
+}
+function vPrivacy() {
+  const secs = [['1. 取得する情報', '当店は、ご注文・お問い合わせの際に、お名前、ふりがな、ご住所、電話番号、メールアドレス、お届け先、印鑑に彫刻するお名前・会社名などの情報を取得します。'], ['2. 利用目的', 'ご注文商品の彫刻・発送、完成見本（印影）のご確認、ご注文に関するご連絡、お問い合わせへの回答、サービス向上のための分析に利用します。'], ['3. 第三者への提供', '法令に基づく場合を除き、ご本人の同意なく第三者に提供しません。ただし、商品の配送や決済のため、配送業者・決済代行会社に必要な範囲で提供します。'], ['4. 安全管理', '取得した情報は、漏えい・滅失・毀損の防止のため、適切な安全管理措置を講じます。彫刻データは、ご注文の対応に必要な期間に限り保管します。'], ['5. 開示・訂正・削除', 'ご本人からの開示・訂正・利用停止・削除のご請求には、ご本人であることを確認のうえ、速やかに対応します。'], ['6. Cookie・アクセス解析', '当サイトはWixのサービスを利用しており、利便性の向上やアクセス解析のためにCookieを使用する場合があります。'], ['7. お問い合わせ窓口', '［貴店名］［メールアドレス］［電話番号］'], ['8. 改定', '本ポリシーは必要に応じて改定し、改定後の内容は本ページに掲載した時点から効力を生じます。']];
+  return `<div class="narrow doc"><nav class="crumb" style="padding-left:0"><a href="#/">ショップトップ</a> › プライバシーポリシー</nav><h1>プライバシーポリシー<span class="sample">サンプル</span></h1><p>［貴店名］（以下「当店」）は、お客さまの個人情報を次のとおり取り扱います。</p>
+    ${secs.map(([t, b]) => `<h2>${t}</h2><p>${b}</p>`).join('')}<div class="proto-note">文面はサンプルです。貴店の運用に合わせて作成します。</div></div>`;
+}
+
+/* =========================================================
+   画面：制作概要（構成図・購入フロー・バリエーション・実装方針）
+   ========================================================= */
+function vOverview(q) {
+  const tab = q.tab || 'site';
+  const tabs = [['site', 'サイト構成（18ページ）'], ['flow', '購入フロー'], ['var', 'バリエーション・オプション'], ['wix', 'Wix実装方針'], ['plan', '進め方']];
+  let n = 1;
+  const link = (id, label, ex) => `<li><a href="#/${id}"><span class="no">${n++}</span>${label}${ex ? `<em>${ex}</em>` : ''}</a></li>`;
+  const prod = (ids, ex) => ids.map(id => link('p/' + id, P[id].title, ex)).join('');
+  const site = `<ul class="tree">
+    <li><b><span class="tag tag-kin">1ページ</span>ショップトップ（兼 商品一覧）</b><ul>${link('', 'ショップトップ', '個人／会社の入口・お祝いから選ぶ')}</ul></li>
+    <li><b><span class="tag tag-shu">3ページ</span>個人印の単品</b><ul>${prod(PERSONAL_SINGLE, 'テンプレートA')}</ul></li>
+    <li><b><span class="tag tag-shu">4ページ</span>個人印のセット</b><ul>${prod(PERSONAL_SET, 'テンプレートB')}</ul></li>
+    <li><b><span class="tag tag-ai">4ページ</span>会社印の単品</b><ul>${prod(COMPANY_SINGLE, 'テンプレートC')}</ul></li>
+    <li><b><span class="tag tag-ai">3ページ</span>会社印のセット</b><ul>${prod(COMPANY_SET, 'テンプレートD')}</ul></li>
+    <li><b><span class="tag tag-kin">3ページ</span>購入案内</b><ul>${link('guide', 'ご利用ガイド・よくある質問')}${link('tokushoho', '特定商取引法に基づく表記')}${link('privacy', 'プライバシーポリシー')}</ul></li>
+    <li><b>共通機能（18ページに加えて制作）</b><ul><li><a href="#/form/set-jgm">名入れフォーム（4テンプレート共通）<em>各商品から</em></a></li><li><a href="#/cart">カート（彫刻文字の確認・修正）</a></li><li><a href="#/checkout">ご注文手続き（Wix標準）</a></li><li><a href="#/admin">受注画面（店舗側の表示イメージ）</a></li></ul></li></ul>
+    <div class="box"><h3>既存の紹介ページからのリンク（例）</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>既存ページ</th><th>リンク先</th></tr></thead><tbody><tr><td>実印・銀行印などの紹介ページ</td><td>該当する個人印の商品ページ</td></tr><tr><td>会社印の紹介ページ</td><td>会社印の単品・セットの商品ページ</td></tr><tr><td>トップページ・メニュー</td><td>ショップトップ（個人／会社の入口）</td></tr></tbody></table></div><p class="hint">既存サイトのURLを拝見したうえで、リンク元・ボタン位置を確定します。</p></div>`;
+  const fl = (title, items) => `<div class="flowcol"><h3>${title}</h3><ol class="fl">${items.map(([t, s, c]) => `<li class="${c || ''}"><b>${t}</b>${s || ''}</li>`).join('')}</ol></div>`;
+  const flow = `<div class="flows">
+    ${fl('個人印・単品', [['ショップトップ', '用途から／お祝いから'], ['商品ページ', '素材を選ぶ → サイズを選ぶ（価格表）'], ['名入れフォーム', '使う方 → 彫る文字（旧字体候補）→ 想い → 運気 → ケース・朱肉 → 贈り物 → 印影確認'], ['確認画面', '「文字だけ修正」で入力欄へ', 'key'], ['カート', '彫刻文字の修正・内容変更', 'key'], ['ご注文手続き', 'Wix標準'], ['受注画面', '一本ごとの名入れ情報', 'store']])}
+    ${fl('個人印・セット', [['商品ページ', 'セット内容 → 素材 → サイズの組み合わせ'], ['使う方', '氏名・ふりがなは一度だけ'], ['一本ずつ', '彫る文字・書体・向き・運気・ケース', 'key'], ['想い・付属品・贈り物', ''], ['確認画面', '一本ずつ「文字だけ修正」', 'key'], ['カート', '一本ごとの用途・素材・サイズ・彫刻内容・付属品'], ['受注画面', '同じ組み合わせのまま表示', 'store']])}
+    ${fl('会社印・セット', [['商品ページ', 'セット内容と各印鑑の用途 → 素材 → 組み合わせ'], ['会社の情報', '法人格・会社名・フリガナは一度だけ'], ['一本ずつ', '外側／中央の文字（角印は印面・配置）・書体・運気・ケース', 'key'], ['旧字体・外字・配置', '自由記入'], ['確認画面', '配置図とテキストで確認'], ['カート・ご注文', ''], ['受注画面', '一本ごとの彫刻内容', 'store']])}
+    ${fl('文字だけを直す', [['確認画面', '「高橋」を「髙橋」に直したい'], ['「文字だけ修正」', '入力欄へ戻る（素材・サイズ・ケースは保持）', 'key'], ['旧字体の候補をタップ', '高 → 髙'], ['もう一度確認', ''], ['カートでも修正可', '「彫刻文字を修正」→ 文字欄だけ表示', 'key'], ['受注画面', '修正後の文字と修正履歴を表示', 'store']])}</div>`;
+  const varRows = PRODUCTS.map((p, i) => `<tr><td>${i + 2}</td><th>${esc(p.title)}</th><td>${p.seals.map(sk => SEAL[sk].short).join('＋')}</td><td>4素材 × ${p.combos.length}${p.isSet ? '組み合わせ' : 'サイズ'}<br><b>${4 * p.combos.length}通り</b></td><td>${p.combos.map(c => c.map(x => x.toFixed(1)).join('/')).join('<br>')}</td><td>${yen(minPrice(p))}〜${yen(maxPrice(p))}</td></tr>`).join('');
+  const totalVar = PRODUCTS.reduce((a, p) => a + 4 * p.combos.length, 0);
+  const optRows = [
+    ['名入れ', '使う方（個人印）', '氏名・ふりがな・ご購入者さまとのご関係（6択）', '商品ごとに1回'], ['名入れ', '彫る文字（個人印）', 'フルネーム／姓のみ／名のみ／自由入力＋旧字体・異体字の候補', '一本ごと'],
+    ['名入れ', '書体', FONTS.join('／'), '一本ごと'], ['名入れ', '文字の向き（個人印）', '縦書き／横書き／おまかせ', '一本ごと'], ['名入れ', '想い・願い（個人印）', '自由記入（200字・任意）', '商品ごと'],
+    ['名入れ', '希望運気', `個人：${LUCK.p.join('・')}<br>会社：${LUCK.c.join('・')}<br>最大3つ、または「職人におまかせ」`, '一本ごと'],
+    ['会社印', '会社名', `法人格（${KAKU.length}種）×前／後＋会社名＋フリガナ`, '商品ごとに1回'], ['会社印', '外側／中央の文字', '外側＝会社名（自動・編集可）／中央＝役職名・銀行之印・之印など＋自由入力', '一本ごと'],
+    ['会社印', '角印の印面', '会社名＋末尾（之印／印／なし）・配置（おまかせ／3行／4行）', '一本ごと'], ['会社印', '旧字体・外字・配置', '自由記入（300字・任意）', '商品ごと'], ['会社印', 'ご利用予定日', '日付（任意）', '商品ごと'],
+    ['付属品', 'ケース', `標準（無料・朱肉付き）／本革／ちりめん和柄／黒檀調＋色選択`, '一本ごと'], ['付属品', '朱肉・マット', ADDONS.p.map(a => `${a.name} +${yen(a.price)}`).join('／'), '商品ごと'],
+    ['ギフト', '包装', WRAPS.map(w => w.name + (w.price ? ` +${yen(w.price)}` : '')).join('／'), '商品ごと'], ['ギフト', 'のし', `${NOSHI.length}種＋名入れ`, '商品ごと'], ['ギフト', 'メッセージカード・桐箱刻印', `カード100字（無料）／刻印20字 +${yen(ENGRAVE_PRICE)}`, '商品ごと'],
+    ['確認', '印影（完成見本）', '確認してから彫刻（無料）／確認なし・最短発送', '商品ごと']
+  ].map(r => `<tr><td>${r[0]}</td><th>${r[1]}</th><td class="wrap">${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+  const vr = `<div class="box"><h3>商品とバリエーション（素材×サイズ）</h3><div class="tbl-wrap"><table class="tbl var-tbl" style="min-width:640px"><thead><tr><th>No.</th><th>商品</th><th>構成</th><th>バリエーション</th><th>サイズ（mm）</th><th>価格帯（サンプル）</th></tr></thead><tbody>${varRows}</tbody></table></div><p class="hint">14商品・合計${totalVar}通り。素材は全商品共通の4種類（本柘・黒水牛・縞水牛・白水牛）。</p></div>
+    <div class="box"><h3>購入プロセスのオプション項目</h3><div class="tbl-wrap"><table class="tbl var-tbl" style="min-width:640px"><thead><tr><th>区分</th><th>項目</th><th>選択肢</th><th>指定の単位</th></tr></thead><tbody>${optRows}</tbody></table></div></div>`;
+  const L = (c, t) => `<span class="lvl lvl-${c}">${t}</span>`;
+  const implRows = [
+    ['商品登録（14商品）・写真・説明文', L('std', 'Wix標準'), '◎ 管理画面で編集'], ['素材×サイズ（組み合わせ）と価格', L('std', 'Wix標準') + '<br>商品オプション→バリエーション', '◎ 価格・在庫も編集可'], ['カテゴリ（個人／会社・単品／セット）', L('std', 'Wix標準'), '◎'],
+    ['ショップトップ・バナー・お祝いから選ぶ', L('ed', 'エディタ') + '<br>シーンはURLで商品ページへ引き継ぎ', '◎ 文言・写真・リンク先'], ['名入れフォーム（使う方／彫る文字／運気／ケース等）', L('velo', 'Velo') + '<br>商品ページに組み込み', '○ 選択肢はCMSで編集'],
+    ['セットの一本ごとの指定', L('velo', 'Velo'), '○'], ['旧字体・異体字の候補、入力チェック', L('velo', 'Velo'), '○ 候補はCMSで追加'], ['確認画面・文字だけ修正', L('velo', 'Velo'), '—'],
+    ['カートでの確認・修正', L('std', 'Wix標準') + '＋' + L('velo', 'Velo') + '<br>同じ選択肢のまま名入れ内容を差し替え', '—'], ['有料のケース・朱肉・包装', L('std', 'Wix標準') + '<br>付属品商品として同時にカート追加', '◎ 価格を編集可'],
+    ['受注画面での一本ごとの表示', L('std', 'Wix標準') + '<br>注文詳細の名入れ情報（テキスト）', '◎ 閲覧・印刷'], ['作業指示書の印刷（任意）', L('velo', 'Velo') + '<br>ダッシュボードページ', '◎ 閲覧・印刷'],
+    ['配送（送料・無料ライン）・決済', L('std', 'Wix標準'), '◎'], ['特商法・プライバシー・ガイド', L('ed', 'エディタ'), '◎'], ['追加アプリ', '原則なし', '必要な場合は事前に相談・費用を明示']
+  ].map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+  const wix = `<div class="box"><h3>Wix標準機能・独自コード（Velo）の使い分け</h3><div class="tbl-wrap"><table class="tbl impl" style="min-width:600px"><thead><tr><th>機能</th><th>実装方法</th><th>納品後に店舗で編集</th></tr></thead><tbody>${implRows}</tbody></table></div>
+    <p class="hint">◎＝管理画面・エディタで自由に編集できる／○＝選択肢の追加・変更はCMS（データベース）で可能、画面の仕組みはコード。Wix Storesの仕様（テキスト欄の数・文字数の上限、カートページで変更できる範囲など）は既存ストアで確認し、名入れ情報の保存方式を確定します。</p></div>
+    <div class="box"><h3>「一本ごとに違う彫刻文字」の保存形式（案）</h3><pre class="otext">【1本目 実印】黒水牛 15.0mm丸
+　彫る文字：山田花子（縦書き／職人におまかせ）
+　希望運気：仕事運、金運・財運
+　ケース：本革ケース（黒）
+【2本目 銀行印】黒水牛 13.5mm丸
+　彫る文字：花子（横書き（右から）／職人におまかせ）
+　…</pre><p class="hint">お客さまのカート・注文確認メール・店舗の注文詳細で、同じ文面がそのまま表示される形にします。</p></div>`;
+  const plan = `<div class="box"><h3>公開までの進め方（目安）</h3><ol class="sched">${[['12/7〜9', '<b>①制作前</b>　既存サイト・商品資料の確認、スマートフォン画面案と構成図の確定（本プロトタイプを基に調整）'], ['12/10〜16', '商品登録（14商品・バリエーション）、18ページ制作、名入れフォーム・セット入力の実装'], ['12/17頃', '<b>②制作途中</b>　貴店のスマートフォンで、素材・サイズ選択→名入れ→カートでの確認・修正までをお試しいただく'], ['12/18〜21', 'ご意見の反映、配送・決済設定、既存紹介ページからのリンク設定'], ['12/22〜23', '<b>③公開前</b>　単品・2本・3本セットを含む個人印・会社印のテスト注文を一緒に確認'], ['12/24〜25', '<b>④納品</b>　公開、商品登録・写真と選択肢の変更・受注内容の確認方法の手順書（または動画）をお渡し']].map(([d, t]) => `<li><b>${d}</b><span>${t}</span></li>`).join('')}</ol>
+    <p class="hint">単発の制作として、保守運用を前提とせず、店舗さまだけで商品更新・受注管理ができる状態で引き継ぎます。</p></div>`;
+  const panes = { site, flow, var: vr, wix, plan };
+  return `<div class="narrow doc" data-tabs><h1>制作概要・構成図</h1><p>18ページの構成、購入フロー、バリエーションとオプション項目、Wixでの実装方針をまとめています。</p>
+    <div class="tabs">${tabs.map(([k, l]) => `<button type="button" class="${k === tab ? 'on' : ''}" data-act="tab" data-tab="${k}">${l}</button>`).join('')}</div>
+    ${tabs.map(([k]) => `<div class="tabpane" data-pane="${k}" ${k === tab ? '' : 'hidden'}>${panes[k]}</div>`).join('')}</div>`;
+}
+const vNotFound = () => '<div class="narrow empty"><h1>ページが見つかりません</h1><a class="btn btn-shu" href="#/">ショップトップへ</a></div>';
+
+/* =========================================================
+   モーダル・トースト・メニュー
+   ========================================================= */
+function openSheet(title, body, foot, cls = '') {
+  $('#layer').innerHTML = `<div class="ovl ${cls}"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="sheet-h"><h3>${title}</h3><button type="button" class="icon-btn" data-act="close" aria-label="閉じる">${ICON.x}</button></div><div class="sheet-b">${body}</div>${foot ? `<div class="sheet-f">${foot}</div>` : ''}</div></div>`;
+  document.body.classList.add('modal-open'); loadImages($('#layer'));
+}
+function closeLayer() { $('#layer').innerHTML = ''; document.body.classList.remove('modal-open'); EDIT = null; }
+let toastT, toastAt = 0;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; toastAt = Date.now(); clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3200); }
+function openDrawer() {
+  const L = ids => ids.map(id => `<a href="#/p/${id}">${esc(P[id].title)}${ICON.chevron}</a>`).join('');
+  openSheet('メニュー', `<nav class="drawer-nav"><a href="#/">ショップトップ${ICON.chevron}</a><a href="#/?s=scene">お祝いから選ぶ${ICON.chevron}</a><h4>個人の印鑑</h4>${L(PERSONAL_SINGLE.concat(PERSONAL_SET))}<h4>会社の印鑑</h4>${L(COMPANY_SINGLE.concat(COMPANY_SET))}<h4>ご案内</h4><a href="#/guide">ご利用ガイド・よくある質問${ICON.chevron}</a><a href="#/tokushoho">特定商取引法に基づく表記${ICON.chevron}</a><a href="#/privacy">プライバシーポリシー${ICON.chevron}</a><a href="#/cart">カート${ICON.chevron}</a></nav>`, '', 'drawer');
+}
+
+/* プロトタイプ用ナビ（PCでは左パネル、スマホでは右下ボタン） */
+function protoNavHTML() {
+  const cur = location.hash || '#/';
+  let n = 1;
+  const a = (href, label, ex) => `<a href="${href}" class="${cur === href || (href !== '#/' && cur.startsWith(href + '?')) || (href !== '#/' && cur.startsWith(href) && href.length > 3 && cur.split('?')[0] === href) ? 'on' : ''}"><span class="no">${ex ? '' : n++}</span>${label}${ex ? `<span class="ex">${ex}</span>` : ''}</a>`;
+  const g = (title, items) => `<p class="pn-group">${title}</p>${items}`;
+  return `<div class="pn-head"><span class="pn-badge">PROTOTYPE</span><h2>印鑑専門店 オンラインストア<br>スマートフォン画面案</h2><p>Wix Stores リニューアルのご提案用に作成した、実際に操作できる試作です。商品選び → 名入れ → 確認・修正 → カート → テスト注文 → 受注画面まで体験いただけます。</p></div>
+  <div class="pn-sec"><h3>おすすめの確認手順</h3><ol class="pn-steps">
+    <li><a href="#/?s=scene">ショップトップの「お祝いから選ぶ」</a>から、結婚祝いの銀行印へ</li>
+    <li><a href="#/p/set-jgm">3本セット</a>で、実印「山田花子」・銀行印「花子」・認印「山田」を一本ずつ指定</li>
+    <li>確認画面で、「高橋」→「髙橋」のように<b>文字だけ修正</b>（<a href="#/form/jitsuin">実印</a>の入力例でお試しいただけます）</li>
+    <li><a href="#/cart">カート</a>で一本ごとの内容を確認し、彫刻文字を修正</li>
+    <li>テスト注文 → <a href="#/admin">店舗側の受注画面</a>で同じ内容を確認</li></ol></div>
+  <div class="pn-sec"><h3>制作する18ページ</h3><div class="pn-list">
+    ${g('ショップトップ', a('#/', 'ショップトップ（兼 商品一覧）'))}
+    ${g('個人印の単品', PERSONAL_SINGLE.map(id => a('#/p/' + id, P[id].title)).join(''))}
+    ${g('個人印のセット', PERSONAL_SET.map(id => a('#/p/' + id, P[id].title)).join(''))}
+    ${g('会社印の単品', COMPANY_SINGLE.map(id => a('#/p/' + id, P[id].title)).join(''))}
+    ${g('会社印のセット', COMPANY_SET.map(id => a('#/p/' + id, P[id].title)).join(''))}
+    ${g('購入案内', a('#/guide', 'ご利用ガイド・よくある質問') + a('#/tokushoho', '特定商取引法に基づく表記') + a('#/privacy', 'プライバシーポリシー'))}
+    ${g('共通機能・店舗側', a('#/form/set-jgm', '名入れフォーム（3本セットの例）', '共通') + a('#/form/c-set-jg', '名入れフォーム（会社2本セットの例）', '共通') + a('#/cart', 'カート（文字の確認・修正）', '共通') + a('#/checkout', 'ご注文手続き', 'Wix標準') + a('#/admin', '受注画面（店舗側）', '店舗') + a('#/overview', '制作概要・構成図', '資料'))}
+  </div></div>
+  <div class="pn-sec pn-ctrl"><h3>表示の切り替え</h3>
+    <button type="button" class="pn-btn" data-act="protoFrame">${ICON.phone} スマートフォン枠で表示<span class="st ${isFrame() ? 'on' : ''}">${isFrame() ? 'ON' : 'OFF'}</span></button>
+    <button type="button" class="pn-btn" data-act="protoDev">Wix実装メモ・画像IDを表示<span class="st ${S.prefs.dev ? 'on' : ''}">${S.prefs.dev ? 'ON' : 'OFF'}</span></button>
+    <button type="button" class="pn-btn" data-act="protoReset">入力・カート・テスト注文を初期化<span class="st">リセット</span></button></div>
+  <p class="pn-foot">※店舗名・価格・文章・写真はすべて仮のものです。貴店の商品データ・写真・既存サイトの配色に合わせて制作します。<br>※写真の位置には仮のイラストを置いています。</p>`;
+}
+function renderProtoNav() { const el = $('#protoPanel'); if (el && isFrame()) el.innerHTML = protoNavHTML(); }
+const isFrame = () => document.body.classList.contains('frame');
+function applyFrame() {
+  const want = S.prefs.frame == null ? window.innerWidth >= 1100 : S.prefs.frame;
+  document.body.classList.toggle('frame', !!want && window.innerWidth >= 900);
+}
+function openIntro() {
+  openSheet('このプロトタイプについて', `<p class="cf-lead">印鑑専門店さまのオンラインストア リニューアルに向けて作成した、<b>実際に操作できるスマートフォン画面案</b>です。</p>
+    <ol class="flow-list" style="margin-top:12px"><li>ショップトップから、用途やお祝いの場面で商品を選ぶ</li><li>素材・サイズを比べて選び、名入れ（使う方・彫る文字・運気・ケース）を入力</li><li>確認画面とカートで、<b>素材やケースを保ったまま文字だけ</b>を修正</li><li>テスト注文をして、店舗側の受注画面で一本ごとの内容を確認</li></ol>
+    <p class="hint">店舗名・価格・文章・写真は仮のものです。入力内容はこのブラウザ内にだけ保存されます。</p>`, '<button type="button" class="btn btn-shu btn-block" data-act="close">はじめる</button>');
+}
+
+/* =========================================================
+   サンプルデータ（受注画面・デモ用カート）
+   ========================================================= */
+function sampleItem(kind) {
+  const mk = (pid, fn) => { const p = P[pid], d = newDraft(p); fn(d); syncAuto(p, d); return { id: 'c' + Math.random().toString(36).slice(2, 9), pid, d, price: totalOf(p, d), history: [] }; };
+  if (kind === 'set3') return mk('set-jgm', d => {
+    Object.assign(d.user, { relation: 'child', sei: '山田', mei: '花子', seiKana: 'やまだ', meiKana: 'はなこ' });
+    d.seals[0].luck = ['仕事運', '金運・財運']; d.seals[0].dir = 'tate'; d.seals[0].case = 'leather'; d.seals[0].caseColor = '黒';
+    d.seals[1].luck = ['金運・財運']; d.seals[1].dir = 'yoko'; d.seals[1].case = 'chirimen'; d.seals[1].caseColor = '桜';
+    d.seals[2].luckAuto = true;
+    d.wish = '春から社会人になる娘へ。自分の名前に誇りをもって歩んでいけますように。'; d.addons = ['shuniku'];
+    Object.assign(d.gift, { on: true, wrap: 'kiri', noshi: '御就職御祝', noshiName: '父・母より', card: '就職おめでとう。いつも応援しています。', engrave: true, engraveText: '祝 ご就職 花子へ' });
+  });
+  if (kind === 'coset') return mk('c-set-jg', d => {
+    Object.assign(d.company, { kaku: '株式会社', pos: 'pre', name: '山田商事', kana: 'ヤマダショウジ', date: '2027-01-15' });
+    d.seals[0].luck = ['商売繁盛', '事業発展']; d.seals[0].case = 'leather'; d.seals[0].caseColor = '黒'; d.seals[1].luck = ['金運・財運'];
+    d.gaiji = '社名は右回りで、文字の間隔を均等にお願いします。'; d.addons = ['shuniku'];
+  });
+  return mk('jitsuin', d => {
+    d.material = 'shiro'; d.combo = 0;
+    Object.assign(d.user, { relation: 'self', sei: '髙橋', mei: '花子', seiKana: 'たかはし', meiKana: 'はなこ' });
+    d.seals[0].luck = ['家庭運', '健康運', '金運・財運']; d.seals[0].dir = 'tate'; d.seals[0].font = '印相体（吉相体）';
+  });
+}
+function seedOrders() {
+  const a = sampleItem('set3'), b = sampleItem('coset'), c = sampleItem('single');
+  c.history = [{ at: '2026-12-02T10:12:00', label: '実印', from: '高橋花子', to: '髙橋花子' }];
+  const mk = (no, at, buyer, ship, pay, items) => Object.assign({ no, at, buyer, ship, pay, date: '', items, status: '新規' }, totals(items, pay));
+  return [
+    mk(10023, '2026-12-04T09:41:00', { name: '山田 太郎', kana: 'やまだ たろう', email: 'taro@example.com', tel: '090-0000-0000', zip: '100-0001', addr: '東京都千代田区〇〇1-2-3' }, { same: false, name: '山田 花子', zip: '530-0001', addr: '大阪府大阪市北区〇〇4-5-6', tel: '080-0000-0000', noPrice: true }, 'card', [a]),
+    mk(10022, '2026-12-03T15:20:00', { name: '山田 一郎（株式会社山田商事）', kana: 'やまだ いちろう', email: 'info@example.co.jp', tel: '03-0000-0000', zip: '150-0001', addr: '東京都渋谷区〇〇7-8-9' }, { same: true }, 'bank', [b]),
+    mk(10021, '2026-12-02T10:15:00', { name: '髙橋 花子', kana: 'たかはし はなこ', email: 'hanako@example.com', tel: '090-1111-1111', zip: '460-0001', addr: '愛知県名古屋市中区〇〇2-3-4' }, { same: true }, 'cod', [c])
+  ];
+}
+
+/* =========================================================
+   操作（クリック）
+   ========================================================= */
+let FLASH = null;
+const formCtx = () => { const root = $('[data-form]'); if (!root) return null; const p = P[root.dataset.form]; return { kind: 'form', root, p, d: getDraft(p) }; };
+function ctx(el) {
+  let root = el.closest('[data-form]');
+  if (root) { const p = P[root.dataset.form]; return { kind: 'form', root, p, d: getDraft(p) }; }
+  root = el.closest('[data-edit]');
+  if (root && EDIT) return { kind: 'edit', root, p: P[EDIT.pid], d: EDIT.d };
+  return null;
+}
+function live(c) {
+  const { root, p, d } = c;
+  $$('[data-live]', root).forEach(el => { const [k, i] = el.dataset.live.split(':'); if (LIVE[k]) el.innerHTML = LIVE[k](p, d, i === undefined ? undefined : +i); });
+  $$('[data-b]', root).forEach(el => { if (el === document.activeElement) return; const v = getPath(d, el.dataset.b); if (el.type === 'checkbox') el.checked = !!v; else if (el.value !== String(v ?? '')) el.value = v ?? ''; });
+  $$('[data-show]', root).forEach(el => { let ex = el.dataset.show; const neg = ex[0] === '!'; if (neg) ex = ex.slice(1); const [path, val] = ex.split('='); const v = getPath(d, path); let ok = val === undefined ? !!v : String(v) === val; if (neg) ok = !ok; el.hidden = !ok; });
+  loadImages(root);
+}
+function after(c) { syncAuto(c.p, c.d); live(c); revalidate(c); if (c.kind === 'form') saveSoon(); }
+function markCustom(d, path) { const m = path.match(/^seals\.(\d+)\.(text|outer|face)$/); if (!m) return; const s = d.seals[+m[1]]; if (m[2] === 'text') s.mode = 'custom'; if (m[2] === 'outer') s.outerCustom = true; if (m[2] === 'face') s.faceCustom = true; }
+
+const ACT = {
+  scroll(t) { const el = document.getElementById(t.dataset.to); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+  close() { closeLayer(); },
+  menu() { openDrawer(); },
+  set(t) { const c = ctx(t); if (!c) return; const path = t.dataset.path; setPath(c.d, path, t.dataset.v); if (/\.suffix$/.test(path)) c.d.seals[+path.split('.')[1]].faceCustom = false; after(c); },
+  toggle(t) { const c = ctx(t); if (!c) return; setPath(c.d, t.dataset.path, !getPath(c.d, t.dataset.path)); after(c); },
+  mode(t) { const c = ctx(t); if (!c) return; c.d.seals[+t.dataset.i].mode = t.dataset.v; after(c); },
+  luck(t) {
+    const c = ctx(t); if (!c) return; const s = c.d.seals[+t.dataset.i], v = t.dataset.v;
+    if (v === 'auto') { s.luckAuto = !s.luckAuto; if (s.luckAuto) s.luck = []; }
+    else { s.luckAuto = false; const k = s.luck.indexOf(v); if (k >= 0) s.luck.splice(k, 1); else if (s.luck.length >= 3) { toast('希望運気は最大3つまで選べます'); return; } else s.luck.push(v); }
+    after(c);
+  },
+  luckCopy(t) { const c = ctx(t); if (!c) return; const s = c.d.seals[+t.dataset.i], s0 = c.d.seals[0]; s.luck = s0.luck.slice(); s.luckAuto = s0.luckAuto; after(c); },
+  caseSet(t) { const c = ctx(t); if (!c) return; const s = c.d.seals[+t.dataset.i]; s.case = t.dataset.v; s.caseColor = caseOf(c.p, s.case).colors[0]; after(c); },
+  addon(t) { const c = ctx(t); if (!c) return; const a = c.d.addons, k = a.indexOf(t.dataset.v); if (k >= 0) a.splice(k, 1); else a.push(t.dataset.v); after(c); },
+  itai(t) {
+    const c = ctx(t); if (!c) return; const path = t.dataset.path;
+    setPath(c.d, path, (getPath(c.d, path) || '').split(t.dataset.from).join(t.dataset.to)); markCustom(c.d, path); after(c);
+    toast(`「${t.dataset.from}」を「${t.dataset.to}」に変更しました`);
+  },
+  autoBack(t) { const c = ctx(t); if (!c) return; const s = c.d.seals[+t.dataset.i]; s.outerCustom = false; s.faceCustom = false; after(c); },
+  pickMat(t) { const p = P[t.dataset.p], d = getDraft(p); d.material = t.dataset.v; saveSoon(); render(true); },
+  pickCombo(t) { const p = P[t.dataset.p], d = getDraft(p); d.combo = +t.dataset.v; if (t.dataset.m) d.material = t.dataset.m; saveSoon(); render(true); },
+  matCompare() { openSheet('4つの素材の比較', matCompare() + `<div style="display:grid;gap:10px;margin-top:14px">${MAT_ORDER.map(k => `<p class="mat-desc" style="margin:0"><b>${MAT[k].name}</b>｜${MAT[k].desc}</p>`).join('')}</div>`, ''); },
+  demoFill() {
+    const c = formCtx(); if (!c) return; const { p, d } = c;
+    if (p.cat === 'p') {
+      Object.assign(d.user, p.isSet ? { sei: '山田', mei: '花子', seiKana: 'やまだ', meiKana: 'はなこ' } : { sei: '高橋', mei: '花子', seiKana: 'たかはし', meiKana: 'はなこ' });
+      if (!d.scene) d.user.relation = 'child';
+      d.seals.forEach((s, i) => { if (!d.scene || p.isSet) s.mode = SEAL[s.sk].rec; if (!s.luck.length && !s.luckAuto) { if (i === 2) s.luckAuto = true; else s.luck = i === 0 ? ['金運・財運', '健康運'] : ['金運・財運']; } });
+      if (!d.wish) d.wish = '社会に出る娘が、自分の名前に自信をもって歩んでいけますように。';
+    } else {
+      Object.assign(d.company, { kaku: '株式会社', pos: 'pre', name: '山田商事', kana: 'ヤマダショウジ' });
+      d.seals.forEach(s => { s.outerCustom = false; s.faceCustom = false; });
+      if (!d.gaiji) d.gaiji = '社名は右回りで、文字の間隔を均等にお願いします。';
+    }
+    after(c);
+    toast(p.cat === 'p' && !p.isSet ? '入力例を入れました。「高 → 髙」の候補もお試しください' : '入力例を入れました。「入力内容を確認する」へお進みください');
+  },
+  confirm() {
+    const c = formCtx(); if (!c) return; syncAuto(c.p, c.d);
+    const E = validate(c.p, c.d); showErrs(c.root, E);
+    if (E.length) { toast(`入力が必要な項目が${E.length}件あります`); const el = c.root.querySelector(`[data-err-for="${E[0].path}"]`); (el && (el.closest('.field') || el.closest('.fsec')) || el)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    openConfirm(c.p, c.d);
+  },
+  fixText(t) {
+    closeLayer();
+    const el = $(`[data-form] [data-b="seals.${t.dataset.i}.${t.dataset.f}"]`); if (!el) return;
+    const fld = el.closest('.field') || el;
+    fld.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    fld.classList.remove('pulse'); void fld.offsetWidth; fld.classList.add('pulse');
+    setTimeout(() => { try { el.focus({ preventScroll: true }); const L = el.value.length; el.setSelectionRange(L, L); } catch (e) { /* noop */ } }, 450);
+    toast('文字を直したら「入力内容を確認する」へ。素材・サイズ・ケースはそのままです');
+  },
+  addCart() {
+    const c = formCtx(); if (!c) return; const { p, d } = c; syncAuto(p, d);
+    const old = d.cartId && S.cart.find(x => x.id === d.cartId);
+    const item = { id: d.cartId || 'c' + Date.now().toString(36), pid: p.id, d: clone(d), price: totalOf(p, d), history: old ? (old.history || []).slice() : [] };
+    delete item.d.cartId;
+    if (old) { old.d.seals.forEach((s, i) => { const a = engraveKey(s), b = engraveKey(d.seals[i]); if (a !== b) item.history.push({ at: new Date().toISOString(), label: sealLabel(p, i), from: a, to: b }); }); S.cart[S.cart.indexOf(old)] = item; }
+    else S.cart.push(item);
+    delete S.drafts[p.id]; save(); closeLayer(); FLASH = item.id;
+    toast(old ? 'カートの内容を更新しました' : 'カートに入れました'); location.hash = '#/cart';
+  },
+  cancelEdit() { const c = formCtx(); if (!c) return; delete S.drafts[c.p.id]; save(); render(); toast('編集をやめました（カートの内容はそのままです）'); },
+  cartEditText(t) { openTextEdit(t.dataset.id); },
+  cartEditAll(t) { const it = S.cart.find(x => x.id === t.dataset.id); if (!it) return; S.drafts[it.pid] = Object.assign(clone(it.d), { cartId: it.id }); save(); location.hash = '#/form/' + it.pid; },
+  cartRemove(t) { S.cart = S.cart.filter(x => x.id !== t.dataset.id); save(); render(true); toast('カートから削除しました'); },
+  editSave() {
+    if (!EDIT) return; const it = S.cart.find(x => x.id === EDIT.id); if (!it) { closeLayer(); return; }
+    const p = P[EDIT.pid], d = EDIT.d; syncAuto(p, d);
+    const root = $('[data-edit]'); const E = validate(p, d).filter(e => /^seals\.\d+\.(text|face|outer|center)$/.test(e.path));
+    if (E.length) { showErrs(root, E); toast('未入力の文字があります'); return; }
+    const ch = []; it.d.seals.forEach((s, i) => { const a = engraveKey(s), b = engraveKey(d.seals[i]); if (a !== b) ch.push({ at: new Date().toISOString(), label: sealLabel(p, i), from: a, to: b }); });
+    it.d = d; it.history = (it.history || []).concat(ch); it.price = totalOf(p, d); save(); closeLayer(); FLASH = it.id; render(true);
+    toast(ch.length ? `彫刻文字を修正しました（${ch.map(x => `${x.label}：${x.from} → ${x.to}`).join('、')}）` : '変更はありませんでした');
+  },
+  demoCart() { S.cart.push(sampleItem('set3'), sampleItem('coset')); save(); render(); toast('サンプル注文をカートに入れました'); },
+  ckFill() {
+    const f = $('#ckForm'); if (!f) return;
+    const v = { name: '山田 太郎', kana: 'やまだ たろう', email: 'taro@example.com', tel: '090-1234-5678', zip: '100-0001', addr: '東京都千代田区〇〇1-2-3', sname: '山田 花子', stel: '080-1234-5678', szip: '530-0001', saddr: '大阪府大阪市北区〇〇4-5-6' };
+    Object.entries(v).forEach(([k, x]) => { const i = f.querySelector(`[name="${k}"]`); if (i) i.value = x; });
+    if (S.cart.some(it => it.d.gift.on)) { f.querySelector('[name="shipTo"][value="other"]').checked = true; $('#shipOther').hidden = false; }
+    $$('[data-err-for^="ck."]').forEach(e => { e.textContent = ''; }); $$('#ckForm .err-on').forEach(e => e.classList.remove('err-on'));
+    toast('入力例を入れました');
+  },
+  placeOrder() {
+    const f = $('#ckForm'); if (!f) return;
+    const fd = Object.fromEntries(new FormData(f));
+    const req = ['name', 'kana', 'email', 'tel', 'zip', 'addr']; if (fd.shipTo === 'other') req.push('sname', 'szip', 'saddr');
+    $$('[data-err-for^="ck."]').forEach(e => { e.textContent = ''; }); $$('#ckForm .err-on').forEach(e => e.classList.remove('err-on'));
+    const E = req.filter(k => !String(fd[k] || '').trim());
+    if (E.length) { E.forEach(k => { const e = $(`[data-err-for="ck.${k}"]`); if (e) e.textContent = '入力してください'; const i = f.querySelector(`[name="${k}"]`); if (i) i.classList.add('err-on'); }); f.querySelector('.err-on')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast(`未入力の項目が${E.length}件あります`); return; }
+    const no = S.seq++;
+    const order = Object.assign({ no, at: new Date().toISOString(), buyer: { name: fd.name, kana: fd.kana, email: fd.email, tel: fd.tel, zip: fd.zip, addr: fd.addr }, ship: fd.shipTo === 'other' ? { same: false, name: fd.sname, tel: fd.stel, zip: fd.szip, addr: fd.saddr, noPrice: !!fd.noPrice } : { same: true }, pay: fd.pay, date: fd.date || '', items: clone(S.cart), status: '新規', test: true }, totals(S.cart, fd.pay));
+    S.orders.unshift(order); S.cart = []; save(); location.hash = '#/complete/' + no;
+  },
+  adminPrint(t) { const o = S.orders.find(x => String(x.no) === t.dataset.no); if (o) printSheet(o); },
+  tab(t) { const root = t.closest('[data-tabs]'); $$('.tabs button', root).forEach(b => b.classList.toggle('on', b === t)); $$('.tabpane', root).forEach(x => { x.hidden = x.dataset.pane !== t.dataset.tab; }); },
+  protoOpen() { openSheet('プロトタイプ案内', protoNavHTML(), ''); },
+  protoFrame() { S.prefs.frame = !isFrame(); save(); applyFrame(); if (!isFrame() && S.prefs.frame) toast('画面幅が狭いため、スマートフォン枠は表示できません'); closeLayer(); render(true); },
+  protoDev() { S.prefs.dev = !S.prefs.dev; save(); document.body.classList.toggle('dev', S.prefs.dev); renderProtoNav(); if ($('#layer .ovl')) $('#layer .sheet-b').innerHTML = protoNavHTML(); },
+  protoReset() { if (!window.confirm('入力内容・カート・テスト注文を初期化します。よろしいですか？')) return; S.cart = []; S.drafts = {}; S.orders = seedOrders(); S.seq = 10024; save(); closeLayer(); location.hash = '#/'; render(); toast('初期化しました'); }
+};
+
+/* =========================================================
+   入力・クリックの受け付け
+   ========================================================= */
+document.addEventListener('click', e => {
+  if (e.target.classList && e.target.classList.contains('ovl')) { closeLayer(); return; }
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const fn = ACT[t.dataset.act]; if (!fn) return;
+  e.preventDefault(); fn(t, e);
+});
+function onInput(e) {
+  const el = e.target;
+  if (el.name === 'shipTo') { $('#shipOther').hidden = el.value !== 'other'; return; }
+  if (el.name === 'pay') { const t = totals(S.cart, el.value); $('#ckTotals').innerHTML = totalsHTML(t); $('#ckTotal').textContent = yen(t.total); return; }
+  if (el.name && el.classList.contains('err-on')) el.classList.remove('err-on');
+  const path = el.dataset.b; if (!path) return;
+  const c = ctx(el); if (!c) return;
+  setPath(c.d, path, el.type === 'checkbox' ? el.checked : el.value);
+  markCustom(c.d, path);
+  el.classList.remove('err-on'); const er = c.root.querySelector(`[data-err-for="${path}"]`); if (er) er.textContent = '';
+  after(c);
+}
+document.addEventListener('input', onInput);
+document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' || e.target.type === 'radio' || e.target.type === 'checkbox' || e.target.type === 'date') onInput(e); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#layer .ovl')) closeLayer(); });
+
+/* =========================================================
+   画像の差し替え（images/ID.jpg または .png があれば表示）
+   ========================================================= */
+const IMG_CACHE = {};
+function tryImg(id, cb) {
+  if (id in IMG_CACHE) { if (Array.isArray(IMG_CACHE[id])) IMG_CACHE[id].push(cb); else cb(IMG_CACHE[id]); return; }
+  IMG_CACHE[id] = [cb];
+  const exts = ['jpg', 'png', 'webp'];
+  const next = () => {
+    if (!exts.length) { const q = IMG_CACHE[id]; IMG_CACHE[id] = null; q.forEach(f => f(null)); return; }
+    const url = `images/${id}.${exts.shift()}`, im = new Image();
+    im.onload = () => { const q = IMG_CACHE[id]; IMG_CACHE[id] = url; q.forEach(f => f(url)); };
+    im.onerror = next; im.src = url;
+  };
+  next();
+}
+function loadImages(root = document) {
+  $$('.ph[data-img]', root).forEach(el => {
+    if (el.dataset.done) return; el.dataset.done = '1';
+    tryImg(el.dataset.img, url => { if (!url || el.querySelector('img')) return; const img = new Image(); img.className = 'ph-img'; img.alt = ''; img.decoding = 'async'; img.src = url; el.appendChild(img); });
+  });
+}
+
+/* =========================================================
+   ルーティング
+   ========================================================= */
+const scroller = () => isFrame() ? $('#scroller') : (document.scrollingElement || document.documentElement);
+function route() { const raw = decodeURIComponent(location.hash.slice(1)) || '/'; const [path, qs = ''] = raw.split('?'); return { parts: path.split('/').filter(Boolean), q: Object.fromEntries(new URLSearchParams(qs)) }; }
+function render(keep) {
+  const r = route(), [a, b] = r.parts, sc = scroller(), top = keep ? sc.scrollTop : 0;
+  let html, title;
+  try {
+    if (!a) { html = vTop(); title = 'ショップトップ'; }
+    else if (a === 'p' && P[b]) { html = vProduct(P[b], r.q); title = P[b].title; }
+    else if (a === 'form' && P[b]) { html = vForm(P[b]); title = '名入れ：' + P[b].title; }
+    else if (a === 'cart') { html = vCart(); title = 'カート'; }
+    else if (a === 'checkout') { html = vCheckout(); title = 'ご注文手続き'; }
+    else if (a === 'complete') { html = vComplete(b); title = 'ご注文完了'; }
+    else if (a === 'admin') { html = vAdmin(b); title = '受注管理（店舗側）'; }
+    else if (a === 'guide') { html = vGuide(); title = 'ご利用ガイド・よくある質問'; }
+    else if (a === 'tokushoho') { html = vLaw(); title = '特定商取引法に基づく表記'; }
+    else if (a === 'privacy') { html = vPrivacy(); title = 'プライバシーポリシー'; }
+    else if (a === 'overview') { html = vOverview(r.q); title = '制作概要・構成図'; }
+    else { html = vNotFound(); title = 'ページが見つかりません'; }
+  } catch (err) { console.error(err); html = `<div class="narrow empty"><h1>表示エラー</h1><p>${esc(err.message)}</p></div>`; title = 'エラー'; }
+  $('#view').innerHTML = html;
+  document.title = `${title}｜${SHOP.name} オンラインストア（プロトタイプ）`;
+  document.body.dataset.page = a || 'top';
+  const n = S.cart.length, badge = $('#cartBadge'); badge.textContent = n; badge.hidden = !n;
+  const fc = formCtx(); if (fc) live(fc);
+  loadImages($('#view')); renderProtoNav();
+  sc.scrollTop = top;
+  if (r.q.s) setTimeout(() => ACT.scroll({ dataset: { to: r.q.s } }), 80);
+  if (FLASH) { const el = $(`[data-item="${FLASH}"]`); FLASH = null; if (el) { el.classList.add('flash'); setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); setTimeout(() => el.classList.remove('flash'), 2400); } }
+}
+window.addEventListener('hashchange', () => { closeLayer(); if (Date.now() - toastAt > 800) $('#toast').hidden = true; render(); });
+window.addEventListener('resize', () => { const was = isFrame(); applyFrame(); if (was !== isFrame()) render(true); });
+window.addEventListener('pagehide', save);
+
+/* 起動 */
+load();
+document.body.classList.toggle('dev', !!S.prefs.dev);
+applyFrame();
+$('#shopName').textContent = SHOP.name; $('#shopSub').textContent = SHOP.sub;
+$('#logoMark').innerHTML = LOGO; $('#logoMark2').innerHTML = LOGO; $('#icoCart').innerHTML = ICON.cart; $('#icoMenu').innerHTML = ICON.menu;
+$$('.js-shopname').forEach(el => { el.textContent = SHOP.name; });
+render();
+if (!S.prefs.intro) { S.prefs.intro = true; save(); setTimeout(openIntro, 300); }
+
+</script>
+</body>
+</html>
