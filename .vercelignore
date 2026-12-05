@@ -1,0 +1,6 @@
+# Vercel に公開するのは index.html と images/*.webp だけ（制作用のファイルは公開しない）
+/src
+/tools
+/*.md
+/images/README.txt
+/index-standalone.html

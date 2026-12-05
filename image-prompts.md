@@ -6,13 +6,25 @@ The two reference sites (kaiunya.jp / kaisyain.jp, both run by 小林大伸堂) 
 
 > このサイトの著作権は小林大伸堂にあります。許可なくコンテンツの使用を禁止します。
 
-So none of their photos are used. Every image slot in `index.html` shows a drawn placeholder illustration instead. Generate the images below with ChatGPT if you want photo-like visuals in the prototype.
+So none of their photos are used. The prototype uses images generated with ChatGPT from the prompts below.
 
-## How to use
+## Status (2026-12-05): all 31 images generated and placed
 
-1. Paste one prompt into ChatGPT (image generation), at the size given.
-2. Save the result into the `images/` folder next to `index.html`, named exactly as the ID: `images/IMG-HERO.png` (`.png`, `.jpg` or `.webp` all work).
-3. Reload the prototype. The image replaces the placeholder automatically. Any image you do not generate keeps its placeholder.
+All 31 slots now show a generated photo (WebP). The list of which source file went to which ID is in `tools/image-map.json`. A few images were added beyond the original list:
+
+| ID | Source | Where it appears |
+|---|---|---|
+| IMG-HERO | portrait version of the hero still life | Top banner on phones (portrait) |
+| IMG-HERO-W | square version of the same scene | Top banner on tablets and PC (right half) |
+| IMG-P-GINKOU-2 | second striped-horn seal | 銀行印 gallery: 「縞水牛の模様は一本ずつ異なります」 |
+| IMG-C-KAKU-2 | second boxwood square seal | 会社角印 gallery: another angle |
+| IMG-MAT-*-T | cropped automatically from the right half of each material image | Material swatches (top page, product spec, material description) |
+
+## How to replace an image
+
+1. Generate the new image (prompt below), and save it in any folder, named by its ID, for example `IMG-HERO.png`.
+2. Convert it: `node tools/images.mjs <that folder>`. This needs the `sharp` package once (`npm i sharp`). It writes `images/IMG-HERO.webp` (large), `images/IMG-HERO-s.webp` (small) and updates `src/images.js` (size, average colour and the blurred preview shown while loading).
+3. Rebuild: `node src/build.mjs`. This updates `index.html`, which loads its photos from `images/`. Commit and push `index.html` and the new `images/*.webp` files, and Vercel redeploys the site. (`node src/build.mjs --standalone` also writes `index-standalone.html`, one file with the photos embedded, for sending offline. It is never deployed.)
 4. To see which ID sits where, open the prototype guide (left panel on PC, or the round 「試作 案内」 button on a phone) and turn on **「Wix実装メモ・画像IDを表示」**. Each slot then shows its ID in the corner.
 
 Notes:
@@ -20,7 +32,7 @@ Notes:
 - Keep the subject centred. The same image is cropped to different shapes on phone and PC (`object-fit: cover`).
 - Every prompt says "no characters on the seal face". AI image models produce broken kanji, and fake engraving would look wrong to a seal craftsman.
 - These images are only for the proposal. In the real build, the shop's own product photos (本柘・黒水牛・縞水牛・白水牛) replace them, as the posting says.
-- Once a product photo is in place, that product image no longer changes colour when the customer picks a different material. In Wix this is handled by attaching a photo to each material option.
+- A product photo shows one material (its caption says which, for example 「写真は黒水牛です」). When the customer picks another material, the product page gallery switches its material photo to the chosen one. In Wix this is handled by attaching a photo to each material option.
 
 ## Shared style (already included in every prompt)
 

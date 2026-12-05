@@ -180,7 +180,8 @@ function sealDiagram(sk, s, small) {
       const x = 100 + area / 2 - cw * (j + .5);
       for (let r = 0; r < c; r++) { const y = 100 - area / 2 + (area / c) * (r + .5); t += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}">${esc(chars[k++] || '')}</text>`; }
     });
-    return `<svg viewBox="0 0 200 200" width="${sz}" height="${sz}" class="diag" aria-label="角印の配置図"><rect x="10" y="10" width="180" height="180" rx="4" fill="#fff" stroke="${color}" stroke-width="6"/><g fill="${color}" font-family="${font}" font-weight="700" font-size="${fs.toFixed(1)}" text-anchor="middle" dominant-baseline="central">${t}</g></svg>`;
+    const v = uid();
+    return `<svg viewBox="0 0 200 200" width="${sz}" height="${sz}" class="diag" aria-label="角印の配置図"><defs>${inkFilter(v)}</defs><rect x="10" y="10" width="180" height="180" rx="4" fill="#fff"/><g filter="url(#k${v})"><rect x="10" y="10" width="180" height="180" rx="4" fill="none" stroke="${color}" stroke-width="6"/><g fill="${color}" font-family="${font}" font-weight="700" font-size="${fs.toFixed(1)}" text-anchor="middle" dominant-baseline="central">${t}</g></g></svg>`;
   }
   const u = uid(), R = 92, r = 52, rr = r + 6;
   const outer = s.outer || '';
@@ -193,10 +194,44 @@ function sealDiagram(sk, s, small) {
   const area = 70, cell = Math.min(area / cols, area / rows), cfs = cell * .9;
   let ct = '';
   center.forEach((ch, i) => { const j = Math.floor(i / rows), k = i % rows; const x = 100 + (cols / 2 - j - .5) * cell, y = 100 + (k - rows / 2 + .5) * cell; ct += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}">${esc(ch)}</text>`; });
-  return `<svg viewBox="0 0 200 200" width="${sz}" height="${sz}" class="diag" aria-label="丸印の配置図"><defs><path id="p${u}" d="M100,${100 + rr} A${rr},${rr} 0 1 1 100,${100 - rr} A${rr},${rr} 0 1 1 100,${100 + rr}"/></defs>
-  <circle cx="100" cy="100" r="${R}" fill="#fff" stroke="${color}" stroke-width="6"/><circle cx="100" cy="100" r="${r}" fill="none" stroke="${color}" stroke-width="2.6"/>
+  return `<svg viewBox="0 0 200 200" width="${sz}" height="${sz}" class="diag" aria-label="丸印の配置図"><defs><path id="p${u}" d="M100,${100 + rr} A${rr},${rr} 0 1 1 100,${100 - rr} A${rr},${rr} 0 1 1 100,${100 + rr}"/>${inkFilter(u)}</defs>
+  <circle cx="100" cy="100" r="${R}" fill="#fff"/><g filter="url(#k${u})"><circle cx="100" cy="100" r="${R}" fill="none" stroke="${color}" stroke-width="6"/><circle cx="100" cy="100" r="${r}" fill="none" stroke="${color}" stroke-width="2.6"/>
   <text fill="${color}" font-family="${font}" font-weight="700" font-size="${fs.toFixed(1)}"><textPath href="#p${u}" startOffset="50%" text-anchor="middle" textLength="${outer ? len.toFixed(1) : 0}" lengthAdjust="spacing">${esc(outer)}</textPath></text>
-  <g fill="${color}" font-family="${font}" font-weight="700" font-size="${cfs.toFixed(1)}" text-anchor="middle" dominant-baseline="central">${ct}</g></svg>`;
+  <g fill="${color}" font-family="${font}" font-weight="700" font-size="${cfs.toFixed(1)}" text-anchor="middle" dominant-baseline="central">${ct}</g></g></svg>`;
+}
+
+/* 朱肉で押したようなかすれ（ごく控えめ） */
+const inkFilter = u => `<filter id="k${u}" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.7" numOctaves="1" seed="11" result="s"/><feColorMatrix in="s" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.4 0 0 0 1.6" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>`;
+
+/* 個人印の印影イメージ。文字の並び（縦書き・横書き、姓と名の行分け）を確かめるための表示で、
+   実際の字形は職人が手書きで字入れします（ここでは明朝体で代用）。
+   o = { dir: 'tate' | 'yoko' | 'auto', split: 姓の文字数（2行に分けるときの区切り）, size: 表示px } */
+function stampSVG(text, o = {}) {
+  const chars = [...(text || '')].slice(0, 12), n = chars.length, u = uid();
+  const sz = o.size || 104, col = '#c13a2a', Ri = 77, yoko = o.dir === 'yoko';
+  let groups = [];
+  if (n) {
+    const k = n <= 3 ? 1 : n <= 6 ? 2 : 3;
+    if (k === 1) groups = [chars];
+    else if (k === 2) { const sp = o.split > 0 && o.split < n && Math.abs(o.split - n / 2) <= 1.5 ? o.split : Math.ceil(n / 2); groups = [chars.slice(0, sp), chars.slice(sp)]; }
+    else { const per = Math.ceil(n / 3); groups = [chars.slice(0, per), chars.slice(per, per * 2), chars.slice(per * 2)]; }
+  }
+  const k = groups.length, g = k ? (2 * Ri * .86) / k : 0;
+  const offs = groups.map((_, j) => ((k - 1) / 2 - j) * g);
+  const lens = offs.map(off => 2 * Math.sqrt(Math.max(Ri * Ri - off * off, 0)) * .9);
+  const fs = k ? Math.min(...groups.map((gr, j) => Math.min(g, lens[j] / gr.length))) * .9 : 0;
+  let t = '';
+  groups.forEach((gr, j) => {
+    const step = lens[j] / gr.length;
+    const along = Math.min(Math.max(step * .92 / fs, 1), 1.45), cross = Math.min(Math.max(g * .9 / fs, 1), 1.25);
+    gr.forEach((ch, r) => {
+      const a = -lens[j] / 2 + step * (r + .5);
+      const x = yoko ? 100 - a : 100 + offs[j], y = yoko ? 100 - offs[j] : 100 + a;
+      t += `<text transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(yoko ? along : cross).toFixed(2)} ${(yoko ? cross : along).toFixed(2)})">${esc(ch)}</text>`;
+    });
+  });
+  return `<svg viewBox="0 0 200 200" width="${sz}" height="${sz}" class="stamp" role="img" aria-label="印影イメージ：${esc(text || '')}"><defs>${inkFilter(u)}</defs><circle cx="100" cy="100" r="95" fill="#fff"/>
+    <g filter="url(#k${u})"><circle cx="100" cy="100" r="91" fill="none" stroke="${col}" stroke-width="6.5"/><g fill="${col}" font-family="Shippori Mincho, Yu Mincho, serif" font-weight="700" font-size="${fs.toFixed(1)}" text-anchor="middle" dominant-baseline="central">${t}</g></g></svg>`;
 }
 
 const LOGO = `<svg viewBox="0 0 40 40" class="logo-mark" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="8" fill="#b5382a"/><rect x="5.5" y="5.5" width="29" height="29" rx="5.5" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.2"/><text x="20" y="27.6" text-anchor="middle" font-family="Shippori Mincho, Yu Mincho, serif" font-size="19" font-weight="700" fill="#fff">印</text></svg>`;
@@ -212,5 +247,6 @@ const ICON = {
   gift: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M2.5 9h19M12 9v11M12 9c-1.5-3.5-5-4-5-1.6C7 9 12 9 12 9zM12 9c1.5-3.5 5-4 5-1.6C17 9 12 9 12 9z"/></svg>',
   print: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 9V3.5h10V9M7 17H4.5V9.5h15V17H17"/><rect x="7" y="14" width="10" height="6.5"/></svg>',
   phone: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',
-  chevron: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'
+  chevron: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  zoom: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8.5v5M8.5 11h5"/></svg>'
 };

@@ -1,0 +1,4 @@
+# 写真埋め込み版（node src/build.mjs --standalone で必要なときだけ作る）
+/index-standalone.html
+node_modules/
+.vercel/

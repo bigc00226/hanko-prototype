@@ -160,7 +160,44 @@ function syncAuto(p, d) {
 /* =========================================================
    共通部品
    ========================================================= */
-const ph = (id, svgStr, cls = '') => `<div class="ph ${cls}" data-img="${id}">${svgStr}<span class="ph-id">${id}</span></div>`;
+/* 写真：src/images.js（IMGS）にある画像は <img> で表示。読み込み中は平均色＋ぼかし画像を敷く。
+   ない画像は従来どおり仮のイラスト（SVG）を表示する */
+const IMG_DIR = 'images/';
+const LOADED = new Set();
+const SZ = { card: '(max-width:640px) 50vw, 300px', full: '(max-width:960px) 100vw, 640px', half: '(max-width:640px) 100vw, 50vw', scene: '(max-width:640px) 100vw, 420px', screen: '100vw' };
+const ALT = {
+  'IMG-HERO': '職人の作業台に置かれた黒水牛と白水牛の印鑑、彫刻刀、朱色の印影', 'IMG-HERO-W': '職人の作業台に置かれた黒水牛と白水牛の印鑑、彫刻刀、朱色の印影',
+  'IMG-CRAFTSMAN': '本柘の印材を彫る職人の手元', 'IMG-SCENE-BIRTH': '桐箱に納めた本柘の印鑑と、ベビーソックス・かすみ草',
+  'IMG-SCENE-GRAD': '黒水牛の印鑑3本と名刺入れ・万年筆、桜の花びら', 'IMG-SCENE-WEDDING': '藍色の風呂敷の上の桐箱に納めた白水牛の印鑑と結婚指輪',
+  'IMG-SCENE-COMPANY': '紺色の机に並ぶ会社印3本とペン', 'IMG-GIFT-KIRI': '藍色の風呂敷で包んだ桐箱', 'IMG-SHUNIKU': '漆塗りのふたの練朱肉',
+  'IMG-MAT': '捺印マットと朱色の印影', 'IMG-P-GINKOU-2': '縞水牛の印鑑（模様違い）', 'IMG-C-KAKU-2': '本柘の角印（別の角度）'
+};
+function altOf(id) {
+  if (ALT[id]) return ALT[id];
+  const p = PRODUCTS.find(x => x.img === id); if (p) return `${p.title}（写真は${MAT[p.art].name}）`;
+  const mk = MAT_ORDER.find(k => id.startsWith(MAT[k].img)); if (mk) return `${MAT[mk].name}の印材${id.endsWith('-T') ? 'の質感' : ''}`;
+  const ck = Object.keys(CASE_IMG).find(k => CASE_IMG[k] === id); if (ck) return CASES.p.concat(CASES.c).find(c => c.key === ck)?.name || '';
+  return '';
+}
+const imgURL = (id, big) => IMGS[id].d || `${IMG_DIR}${id}${big ? '' : '-s'}.webp`;
+function imgTag(id, o = {}) {
+  const m = IMGS[id];
+  const set = m.d || o.small ? '' : ` srcset="${IMG_DIR}${id}-s.webp ${m.s}w, ${IMG_DIR}${id}.webp ${m.w}w" sizes="${o.sizes || SZ.card}"`;
+  return `<img class="ph-img${LOADED.has(id) ? ' ld' : ''}" src="${imgURL(id, o.big)}"${set} width="${m.w}" height="${m.h}" alt="${esc(o.alt ?? altOf(id))}" loading="${o.eager ? 'eager' : 'lazy'}" decoding="async"${o.eager ? ' fetchpriority="high"' : ''} data-id="${id}">`;
+}
+function ph(id, svgStr, cls = '', o = {}) {
+  const m = IMGS[id];
+  if (!m) return `<div class="ph ${cls}" data-img="${id}">${svgStr}<span class="ph-id">${id}</span></div>`;
+  return `<div class="ph has-img ${cls}" data-img="${id}" style="--c:${m.c};--q:url(${m.q})">${imgTag(id, o)}<span class="ph-id">${id}</span></div>`;
+}
+const thumb = (id, svgStr, cls = 'thumb-sm') => ph(id, svgStr, cls, { small: true, alt: '' });
+/* 印影イメージ用：彫る文字が「姓＋名」のときは姓の文字数で2行に分ける */
+function stampFor(d, s, size) {
+  const u = d.user || {}, t = s.text || '';
+  const split = u.sei && u.mei && t === u.sei + u.mei ? [...u.sei].length : 0;
+  return stampSVG(t, { dir: s.dir, split, size });
+}
+const sampleText = sk => ({ full: '山田花子', sei: '山田', mei: '花子' }[SEAL[sk].rec]);
 const chip = (label, on, attrs, cls = '') => `<button type="button" class="chip ${cls} ${on ? 'on' : ''}" ${attrs}>${label}</button>`;
 const stars = n => `<span class="stars">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
 const inp = (path, d, attrs = '') => `<input class="inp" data-b="${path}" value="${esc(getPath(d, path) ?? '')}" ${attrs}>`;
@@ -179,7 +216,7 @@ function itaiChips(path, t) {
 const stepsInd = cur => `<div class="steps-ind">${['素材・サイズ', '名入れ', '確認', 'カート'].map((l, i) => `<span class="${i + 1 === cur ? 'on' : i + 1 < cur ? 'done' : ''}">${i + 1 < cur ? '✓ ' : ''}${l}</span>`).join('')}</div>`;
 const ckSteps = cur => `<div class="ck-steps">${['カート', 'ご注文手続き', '完了'].map((l, i) => `<span class="${i + 1 === cur ? 'on' : i + 1 < cur ? 'done' : ''}">${l}</span>`).join('')}</div>`;
 function pcard(p) {
-  return `<a class="pcard" href="#/p/${p.id}">${ph(p.img, art.product(p))}${p.flag ? `<span class="flag">${p.flag}</span>` : ''}<div class="pcard-body"><h3>${esc(p.title)}</h3><p class="use">${esc(p.sub)}</p><p class="price">${yen(minPrice(p))}<small>〜（税込）</small></p></div></a>`;
+  return `<a class="pcard" href="#/p/${p.id}">${ph(p.img, art.product(p), '', { sizes: SZ.card })}${p.flag ? `<span class="flag">${p.flag}</span>` : ''}<div class="pcard-body"><h3>${esc(p.title)}</h3><p class="use">${esc(p.sub)}</p><p class="price">${yen(minPrice(p))}<small>〜（税込）</small></p></div></a>`;
 }
 const qi = (pid, label, sk) => `<a class="qi" href="#/p/${pid}">${art.mini(sk, P[pid].art)}<b>${label}</b><small>${yen(minPrice(P[pid]))}〜</small></a>`;
 function faqHTML(list) { return `<div class="faq">${list.map(f => `<details><summary>${esc(f.q)}</summary><div class="a">${esc(f.a)}</div></details>`).join('')}</div>`; }
@@ -194,16 +231,22 @@ function matCompare() {
    画面：ショップトップ（兼 商品一覧）
    ========================================================= */
 function vTop() {
-  const sceneCard = s => `<article class="scene">${ph(s.img, art.scene(s.key))}<div class="scene-body"><p class="scene-tag">${s.title}</p><h3>${s.copy}</h3><p>${s.text}</p><div class="scene-links">${s.links.map((l, i) => `<a class="btn ${i === 0 ? 'btn-shu' : 'btn-line'} btn-sm" href="#/p/${l.p}?scene=${s.key}">${l.label}</a>`).join('')}</div></div></article>`;
+  const sceneCard = s => `<article class="scene">${ph(s.img, art.scene(s.key), '', { sizes: SZ.scene })}<div class="scene-body"><p class="scene-tag">${s.title}</p><h3>${s.copy}</h3><p>${s.text}</p><div class="scene-links">${s.links.map((l, i) => `<a class="btn ${i === 0 ? 'btn-shu' : 'btn-line'} btn-sm" href="#/p/${l.p}?scene=${s.key}">${l.label}</a>`).join('')}</div></div></article>`;
+  const wide = !isFrame() && window.innerWidth >= 640;
   return `
-<section class="hero">${ph('IMG-HERO', art.hero())}
+<section class="hero">${ph('IMG-HERO', art.hero(), 'hero-m', { eager: !wide, sizes: SZ.screen })}${IMGS['IMG-HERO-W'] ? ph('IMG-HERO-W', '', 'hero-w', { eager: wide, sizes: SZ.half }) : ''}
   <div class="hero-txt">
-    <p class="hero-eyebrow">一級印章彫刻技能士の印鑑専門店</p>
-    <h1>一本ずつ、<br>名前を彫る。</h1>
+    <div class="hero-top">
+      <p class="hero-eyebrow">一級印章彫刻技能士の印鑑専門店</p>
+      <h1>一本ずつ、<br>名前を彫る。</h1>
+    </div>
+    <div class="hero-bottom">
     <p class="lead">お名前・会社名をひと文字ずつ確かめながら、職人が彫り上げます。はじめての方も、スマートフォンから安心してご注文いただけます。</p>
     <div class="hero-cta">
       <button class="btn btn-shu" data-act="scroll" data-to="personal">個人の印鑑を選ぶ<small>実印・銀行印・認印・セット</small></button>
       <button class="btn btn-ai" data-act="scroll" data-to="company">会社の印鑑を選ぶ<small>会社実印・銀行印・角印</small></button>
+    </div>
+    <ul class="hero-trust"><li>${ICON.check}完成見本（印影）を無料で確認</li><li>${ICON.check}税込${yen(SHOP.freeShip).slice(1)}円以上で送料無料</li></ul>
     </div>
   </div>
 </section>
@@ -239,7 +282,7 @@ function vTop() {
 <section class="sec" id="company"><div class="wrap">
   <div class="cat-head"><span class="cat-mark ai"></span><div><span class="en" style="text-align:left;color:var(--ai)">FOR BUSINESS</span><h2>会社の印鑑を選ぶ</h2></div></div>
   <p class="cat-desc">会社設立・法人口座の開設・日々の請求書に。会社名は一度の入力で、各印鑑に反映されます。</p>
-  <a class="banner-co" href="#/p/c-set-jgk?scene=company">${ph(SCENE_CO.img, art.scene('company'))}<div class="banner-co-txt"><p>${SCENE_CO.title}</p><h3>${SCENE_CO.copy}</h3><small>${SCENE_CO.text}</small><span>会社3本セットを見る ${ICON.arrow}</span></div></a>
+  <a class="banner-co" href="#/p/c-set-jgk?scene=company">${ph(SCENE_CO.img, art.scene('company'), '', { sizes: SZ.full })}<div class="banner-co-txt"><p>${SCENE_CO.title}</p><h3>${SCENE_CO.copy}</h3><small>${SCENE_CO.text}</small><span>会社3本セットを見る ${ICON.arrow}</span></div></a>
   <h3 class="sub-h">単品で選ぶ</h3>
   <div class="pgrid">${COMPANY_SINGLE.map(id => pcard(P[id])).join('')}</div>
   <h3 class="sub-h" id="company-set">セットで選ぶ<span>設立準備に必要な印鑑をまとめて</span></h3>
@@ -252,16 +295,16 @@ function vTop() {
     <div class="point"><p class="point-no">POINT 01</p><h3>用途で選ぶ</h3><p>印鑑は使う場面によって役割が異なります。用途ごとに分けて持つのが安心です。</p>
       <table class="mini-tbl"><tr><th>実印</th><td>役所に登録。不動産・車・相続など大切な契約に</td></tr><tr><th>銀行印</th><td>金融機関に届け出。口座やお金の手続きに</td></tr><tr><th>認印</th><td>受け取りや回覧板など、毎日の暮らしに</td></tr></table></div>
     <div class="point"><p class="point-no">POINT 02</p><h3>素材で選ぶ</h3><p>4つの天然素材をご用意。見た目や手ざわり、価格で選べます。</p>
-      <div class="swatches">${MAT_ORDER.map(k => `<div>${ph(MAT[k].img, art.material(k))}<span>${MAT[k].name}</span></div>`).join('')}</div>
+      <div class="swatches">${MAT_ORDER.map(k => `<div>${ph(MAT[k].img + (IMGS[MAT[k].img + '-T'] ? '-T' : ''), art.material(k), '', { small: true })}<span>${MAT[k].name}</span></div>`).join('')}</div>
       <button type="button" class="link-btn" data-act="matCompare">4つの素材を比較する</button></div>
     <div class="point"><p class="point-no">POINT 03</p><h3>名前を正しく伝える</h3><p>「使う方のお名前」と「実際に彫る文字」を分けて入力。旧字体も候補から選べ、ご注文前に一字ずつ確認できます。</p>
-      <div class="engrave" style="margin-top:10px"><p class="engrave-line">実印に彫る文字：<b>髙橋花子</b></p><div class="charbox sm">${charBoxes('髙橋花子')}</div></div></div>
+      <div class="engrave eng-flex" style="margin-top:10px"><div class="stamp-wrap">${stampSVG('髙橋花子', { dir: 'tate', split: 2, size: 76 })}</div><div class="eng-main"><p class="engrave-line">実印に彫る文字：<b>髙橋花子</b></p><div class="charbox sm">${charBoxes('髙橋花子')}</div></div></div></div>
   </div>
 </div></section>
 
 <section class="sec"><div class="wrap">
   <div class="sec-head"><span class="en">CRAFTSMAN</span><h2>職人が、一本ずつ</h2></div>
-  <div class="craft">${ph('IMG-CRAFTSMAN', art.scene('craft'))}
+  <div class="craft">${ph('IMG-CRAFTSMAN', art.scene('craft'), '', { sizes: SZ.half })}
     <div class="craft-txt"><p class="en" style="text-align:left">一級印章彫刻技能士</p><h3>同じ名前でも、最適な一本は違う</h3>
       <p>国家技能検定「印章彫刻」一級の職人が、お客さまのお名前を一本ずつ字入れし、彫り上げます。素材や大きさ、込める願いによって、ふさわしい字の配置は変わります。最後は必ず手で仕上げる。それが、一生使える印鑑をお届けするための当店の約束です。</p>
       <p class="craft-sign">店主・一級印章彫刻技能士　〇〇 〇〇</p></div>
@@ -290,11 +333,11 @@ function introBox(p) {
   if (p.t === 'p1') {
     const S0 = SEAL[p.seals[0]];
     return `<div class="box"><h3>${S0.name}とは</h3><p class="lead" style="font-size:13.5px">${S0.lead}</p>${usesUl(p.seals[0])}
-      <div class="kv-note"><b>彫る文字</b><span>${S0.recNote}</span></div>
+      <div class="rec-stamp">${stampSVG(sampleText(p.seals[0]), { dir: 'tate', split: 2, size: 72 })}<div><b>彫る文字</b><span>${S0.recNote}</span><small>印影の例：「${sampleText(p.seals[0])}」</small></div></div>
       ${p.id === 'jitsuin' ? '<div class="kv-note"><b>登録サイズ</b><span>多くの市区町村で「8mm〜25mmの正方形に収まるもの」とされています。当店の実印はこの範囲でご用意しています。</span></div>' : ''}</div>`;
   }
   if (p.t === 'p2') {
-    return `<div class="box"><h3>セット内容</h3><div class="set-rows">${p.seals.map((sk, i) => `<div class="set-row">${art.mini(sk, p.art)}<div><b>${NUM[i]} ${SEAL[sk].name}</b><p>${SEAL[sk].lead}</p><span class="rec">おすすめの彫り方：${SEAL[sk].face}</span></div></div>`).join('')}</div>
+    return `<div class="box"><h3>セット内容</h3><div class="set-rows">${p.seals.map((sk, i) => `<div class="set-row">${stampSVG(sampleText(sk), { dir: sk === 'ginkou' ? 'yoko' : 'tate', split: 2, size: 58 })}<div><b>${NUM[i]} ${SEAL[sk].name}</b><p>${SEAL[sk].lead}</p><span class="rec">おすすめの彫り方：${SEAL[sk].face}</span></div></div>`).join('')}</div>
       <ul class="merits"><li>${ICON.check}<span><b>同じ素材でそろう</b>ので、並べたときに統一感があります</span></li><li>${ICON.check}<span>単品でそろえるより<b>約${maxSave}%お得</b>です</span></li><li>${ICON.check}<span>お名前の入力は一度だけ。<b>彫る文字・希望運気・ケースは一本ずつ</b>指定できます（例：実印「山田花子」・銀行印「花子」・認印「山田」）</span></li></ul>
       <div class="kv-note"><b>大きさ</b><span>実印 ＞ 銀行印 ＞ 認印 の順に大きくすると、用途を取り違えにくく安心です。</span></div></div>`;
   }
@@ -314,7 +357,7 @@ function introBox(p) {
 }
 function matCard(p, d, k) {
   const M = MAT[k], from = Math.min(...p.combos.map((c, i) => basePrice(p, k, i)));
-  return `<button type="button" class="mat ${d.material === k ? 'on' : ''}" data-act="pickMat" data-p="${p.id}" data-v="${k}" aria-pressed="${d.material === k}">${ph(M.img, art.material(k))}<span class="mat-body"><span class="mat-name">${M.name}</span><span class="mat-kana">${M.kana}</span><span class="mat-catch">${M.catch}</span><span class="mat-from">${yen(from)}〜</span></span></button>`;
+  return `<button type="button" class="mat ${d.material === k ? 'on' : ''}" data-act="pickMat" data-p="${p.id}" data-v="${k}" aria-pressed="${d.material === k}">${ph(M.img, art.material(k), '', { sizes: SZ.card, alt: '' })}<span class="mat-body"><span class="mat-name">${M.name}</span><span class="mat-kana">${M.kana}</span><span class="mat-catch">${M.catch}</span><span class="mat-from">${yen(from)}〜</span></span></button>`;
 }
 function comboOpt(p, d, i) {
   const m = d.material, c = p.combos[i], price = basePrice(p, m, i), sum = singlesSum(p, m, i);
@@ -343,6 +386,34 @@ function matrix(p, d) {
   <tbody>${MAT_ORDER.map(k => `<tr><th><span class="sw sw-${k}"></span>${MAT[k].name}</th>${p.combos.map((c, i) => `<td><button type="button" class="${d.material === k && d.combo === i ? 'on' : ''}" data-act="pickCombo" data-p="${p.id}" data-v="${i}" data-m="${k}">${yen(basePrice(p, k, i))}</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>
   <p class="hint">${p.isSet ? `サイズは${p.seals.map(sk => SEAL[sk].short).join('／')}の順（mm）。` : ''}金額をタップすると、その素材・サイズを選択します（税込）。</p>`;
 }
+/* 商品写真ギャラリー（横にスワイプ・サムネイル・タップで拡大） */
+const ALT_SHOT = { ginkou: { id: 'IMG-P-GINKOU-2', cap: '縞水牛の模様は天然のもの。一本ずつ異なります' }, 'c-kaku': { id: 'IMG-C-KAKU-2', cap: '本柘の角印（別の角度から）' } };
+let GAL = [];
+function gallerySlides(p, m) {
+  return [
+    { id: p.img, cap: `写真は${MAT[p.art].name}です。素材は下の「STEP 1」で選べます` },
+    ALT_SHOT[p.id],
+    { id: MAT[m].img, cap: `選択中の素材：${MAT[m].name}（左：全体／右：質感のアップ）`, fit: 1 },
+    { id: CASE_IMG.std, cap: `標準で付くケース：${caseList(p)[0].name}（朱肉付き）` },
+    p.cat === 'p' ? { id: 'IMG-GIFT-KIRI', cap: '贈り物には、桐箱・風呂敷包みも承ります（有料）' } : null,
+    { id: 'IMG-CRAFTSMAN', cap: '一級印章彫刻技能士が、一本ずつ彫り上げます' }
+  ].filter(s => s && IMGS[s.id]);
+}
+function gallery(p, m) {
+  const sl = gallerySlides(p, m); GAL = sl;
+  if (!sl.length) return ph(p.img, art.product(p, m), 'p-ph');
+  return `<div class="gal" data-gal>
+    <div class="gal-track" tabindex="0" aria-label="商品写真（左右にスワイプ）">${sl.map((s, i) => `<figure class="gal-slide${s.fit ? ' fit' : ''}"><button type="button" class="gal-zoom" data-act="viewer" data-i="${i}" aria-label="写真を拡大する（${i + 1}枚目）">${ph(s.id, '', '', { sizes: SZ.full, eager: i < 2, big: !!s.fit })}</button><figcaption>${s.cap}</figcaption></figure>`).join('')}</div>
+    <button type="button" class="gal-nav prev" data-act="galStep" data-d="-1" aria-label="前の写真">${ICON.chevron}</button><button type="button" class="gal-nav next" data-act="galStep" data-d="1" aria-label="次の写真">${ICON.chevron}</button>
+    <span class="gal-count" aria-hidden="true"><b>1</b> / ${sl.length}</span><span class="gal-hint" aria-hidden="true">${ICON.zoom}タップで拡大</span>
+  </div>
+  <div class="gal-thumbs" role="tablist" aria-label="写真の一覧">${sl.map((s, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-act="galGo" data-i="${i}" aria-label="${i + 1}枚目の写真">${thumb(s.id, '', '')}</button>`).join('')}</div>`;
+}
+function pSpec(p, d) {
+  const mats = MAT_ORDER.map(k => `<button type="button" class="${d.material === k ? 'on' : ''}" data-act="pickMat" data-p="${p.id}" data-v="${k}" aria-pressed="${d.material === k}">${IMGS[MAT[k].img + '-T'] ? thumb(MAT[k].img + '-T', '', '') : `<span class="sw sw-${k}"></span>`}${MAT[k].name}</button>`).join('');
+  const sizes = p.isSet ? `${p.combos.length}通りの組み合わせ（${p.seals.map(sk => SEAL[sk].short).join('・')}）` : `${SEAL[p.seals[0]].sizes.map(x => x.toFixed(1)).join('／')}mm（${shapeLabel(p.seals[0])}）`;
+  return `<dl class="p-spec"><dt>素材</dt><dd><div class="p-mats">${mats}</div></dd><dt>サイズ</dt><dd>${sizes}</dd><dt>付属</dt><dd>${caseList(p)[0].name}（朱肉付き）${p.isSet ? `×${p.seals.length}` : ''}・化粧箱</dd><dt>お届け</dt><dd>完成見本（印影）のご確認後、5〜7営業日で発送</dd></dl>`;
+}
 function vProduct(p, q) {
   const d = getDraft(p, q.scene), m = d.material;
   const sc = ALL_SCENES.find(s => s.key === (q.scene || d.scene));
@@ -353,21 +424,23 @@ function vProduct(p, q) {
   return `
 <nav class="crumb"><a href="#/">ショップトップ</a> › <a href="#/?s=${p.cat === 'p' ? 'personal' : 'company'}">${catName}</a> › ${esc(p.title)}</nav>
 ${sc ? `<div class="scene-ribbon">${ICON.gift}<span><b>${sc.title}</b>のご案内：「${sc.copy}」</span></div>` : ''}
-<section class="p-hero">${ph(p.img, art.product(p, m))}
+<section class="p-hero"><div class="p-media">${gallery(p, m)}</div>
   <div class="narrow p-hero-txt">
     <p class="eyebrow ${p.cat === 'c' ? 'ai' : ''}">${catName}｜${p.isSet ? 'セット' : '単品'}</p>
     <h1>${esc(p.title)}</h1><p class="lead">${esc(p.sub)}</p>
     <ul class="badges"><li>一級印章彫刻技能士が彫刻</li><li>完成見本（印影）を無料で確認</li><li>${p.isSet ? (p.cat === 'p' ? '一本ずつ違う文字を指定OK' : '会社名の入力は一度だけ') : 'ケース（朱肉付き）標準付属'}</li></ul>
     <p class="from">${yen(minPrice(p))}<small>〜 ${yen(maxPrice(p))}（税込）</small></p>
+    ${pSpec(p, d)}
   </div>
 </section>
 <div class="narrow">
+  ${dev('商品写真はWix Storesの商品メディアに複数枚登録します。写真を素材オプションに紐づけると、お客さまが素材を選んだときに写真が切り替わり、タップでの拡大表示もWix標準の商品ギャラリーで対応できます。')}
   ${introBox(p)}
   ${stepsInd(1)}
   <h2 class="step-h" id="sec-mat"><span class="no">STEP 1</span>素材を選ぶ</h2>
   <p class="step-desc">天然素材4種類。タップで選ぶと、下の価格とサイズが切り替わります。</p>
   <div class="mats">${MAT_ORDER.map(k => matCard(p, d, k)).join('')}</div>
-  <p class="mat-desc"><b>${MAT[m].name}</b>｜${MAT[m].desc}</p>
+  <div class="mat-desc">${IMGS[MAT[m].img + '-T'] ? thumb(MAT[m].img + '-T', '', 'mat-tex') : ''}<p><b>${MAT[m].name}</b>｜${MAT[m].desc}</p></div>
   <details class="acc"><summary>4つの素材を比較する</summary><div class="acc-b">${matCompare()}</div></details>
   ${dev('素材×サイズ（セットは素材×組み合わせ）は、Wix Storesの商品オプション2つ＝バリエーションとして登録し、価格はバリエーションごとに設定します。管理画面から店舗で変更できます。価格表・サイズ図は商品データから自動で表示します。')}
   <h2 class="step-h" id="sec-size"><span class="no">STEP 2</span>${p.isSet ? 'サイズの組み合わせを選ぶ' : 'サイズを選ぶ'}</h2>
@@ -481,13 +554,13 @@ function vForm(p) {
   secs.push(`<section class="fsec">${H('印影（完成見本）の確認')}<p class="fsec-desc">彫刻の前に、職人が字入れした印影の見本をメールでお送りします。</p>${lv('proof', p, d)}</section>`);
   return `<div class="narrow" data-form="${p.id}">
   ${stepsInd(2)}
-  <div class="sel-sum">${ph(p.img, art.product(p, d.material))}<div><b>${esc(p.title)}</b><span>${MAT[d.material].name}｜${comboDetail(p, d.combo)}</span><span class="pr">${yen(basePrice(p, d.material, d.combo))}</span></div><a class="btn btn-line btn-sm" href="#/p/${p.id}">変更</a></div>
+  <div class="sel-sum">${thumb(p.img, art.product(p, d.material), '')}<div><b>${esc(p.title)}</b><span>${MAT[d.material].name}｜${comboDetail(p, d.combo)}</span><span class="pr">${yen(basePrice(p, d.material, d.combo))}</span></div><a class="btn btn-line btn-sm" href="#/p/${p.id}">変更</a></div>
   ${d.cartId ? '<div class="edit-note"><span>カートに入っている商品を編集しています。確認後「カートの内容を更新する」で反映されます。</span><button type="button" data-act="cancelEdit">編集をやめる</button></div>' : ''}
   ${sc && sc.note ? `<div class="scene-ribbon" style="border-radius:12px;margin-top:12px">${ICON.gift}<span>「${sc.title}」向けに、${sc.note}を選択済みです。すべて変更できます。</span></div>` : ''}
   <button type="button" class="demo-fill" data-act="demoFill">${ICON.pen} デモ用：入力例を自動で入れる</button>
   ${secs.join('')}
   <div class="fsec" id="f-price">${lv('price', p, d)}</div>
-  ${dev('名入れフォームはVeloで商品ページに組み込みます。入力内容は一本ごとに見出しを付けたテキストにまとめ、カートに追加する際の名入れ情報（カスタムテキスト）として保存します。運気・ケース・のし等の選択肢はWixのCMS（データベース）で管理し、コードを触らずに追加・変更できる形にします。有料のケース・朱肉・包装は「付属品」商品として同時にカートへ追加し、どの印鑑用かを名入れ情報に明記します（方式は既存ストアの設定を確認のうえ確定）。')}
+  ${dev('名入れフォームはVeloで商品ページに組み込みます。入力内容は一本ごとに見出しを付けたテキストにまとめ、カートに追加する際の名入れ情報（カスタムテキスト）として保存します。「印影イメージ」は入力された文字をVelo（カスタム要素）で図にして表示する、文字の並び（縦書き・横書き、姓と名の行分け）の確認用です。運気・ケース・のし等の選択肢はWixのCMS（データベース）で管理し、コードを触らずに追加・変更できる形にします。有料のケース・朱肉・包装は「付属品」商品として同時にカートへ追加し、どの印鑑用かを名入れ情報に明記します（方式は既存ストアの設定を確認のうえ確定）。')}
   <div class="buybar"><div class="buybar-info"><div class="buybar-sel">お見積り合計（税込）</div><div class="buybar-price" data-live="total">${LIVE.total(p, d)}</div></div><button type="button" class="btn btn-shu" data-act="confirm">入力内容を確認する</button></div>
 </div>`;
 }
@@ -498,7 +571,7 @@ const LIVE = {
   modes: (p, d, i) => { const s = d.seals[i]; return `<div class="chips modes">${[['full', 'フルネーム'], ['sei', '姓のみ'], ['mei', '名のみ']].map(([k, l]) => chip(l, s.mode === k, `data-act="mode" data-i="${i}" data-v="${k}"`)).join('')}${s.mode === 'custom' ? chip('自由入力', true, 'disabled') : ''}</div>`; },
   chars: (p, d, i) => {
     const s = d.seals[i], S0 = SEAL[s.sk], t = s.text || '';
-    return `<div class="engrave"><p class="engrave-line">${S0.short}に彫る文字：${t ? `<b>${esc(t)}</b>` : '<span class="muted">（未入力）</span>'}</p>${t ? `<div class="charbox">${charBoxes(t)}</div>` : ''}${itaiChips(`seals.${i}.text`, t)}</div>`;
+    return `<div class="engrave"><div class="eng-grid"><p class="engrave-line">${S0.short}に彫る文字：${t ? `<b>${esc(t)}</b>` : '<span class="muted">（未入力）</span>'}</p>${t ? `<div class="stamp-wrap">${stampFor(d, s, 80)}<span>印影イメージ</span></div><div class="charbox">${charBoxes(t)}</div>` : ''}</div>${t ? '<p class="stamp-note">印影イメージは文字の並びの確認用です。実際の字形は、職人が書体に合わせて手書きで字入れします。</p>' : ''}${itaiChips(`seals.${i}.text`, t)}</div>`;
   },
   fd: (p, d, i) => {
     const s = d.seals[i], S0 = SEAL[s.sk];
@@ -514,14 +587,14 @@ const LIVE = {
   },
   case: (p, d, i) => {
     const s = d.seals[i], cur = caseOf(p, s.case);
-    return `<div class="opts">${caseList(p).map(c => `<button type="button" class="opt ${s.case === c.key ? 'on' : ''}" data-act="caseSet" data-i="${i}" data-v="${c.key}"><span class="radio"></span>${ph(CASE_IMG[c.key], art.caseArt(c.key), 'thumb-sm')}<span class="opt-main"><span class="opt-title">${c.name}</span><span class="opt-sub">${c.note}</span></span><span class="opt-price">${c.price ? '+' + yen(c.price) : '<span class="std-tag">標準</span>'}</span></button>`).join('')}</div>
+    return `<div class="opts">${caseList(p).map(c => `<button type="button" class="opt ${s.case === c.key ? 'on' : ''}" data-act="caseSet" data-i="${i}" data-v="${c.key}"><span class="radio"></span>${thumb(CASE_IMG[c.key], art.caseArt(c.key))}<span class="opt-main"><span class="opt-title">${c.name}</span><span class="opt-sub">${c.note}</span></span><span class="opt-price">${c.price ? '+' + yen(c.price) : '<span class="std-tag">標準</span>'}</span></button>`).join('')}</div>
       ${cur.colors.length > 1 ? `<div class="field"><div class="label">ケースの色</div><div class="chips">${cur.colors.map(col => chip(col, s.caseColor === col, `data-act="set" data-path="seals.${i}.caseColor" data-v="${col}"`)).join('')}</div></div>` : ''}`;
   },
-  addons: (p, d) => `<div class="opts">${ADDONS[p.cat].map(a => `<button type="button" class="opt ${d.addons.includes(a.key) ? 'on' : ''}" data-act="addon" data-v="${a.key}"><span class="check"></span>${ph(a.img, art.addonArt(a.key), 'thumb-sm')}<span class="opt-main"><span class="opt-title">${a.name}</span><span class="opt-sub">${a.note}</span></span><span class="opt-price">+${yen(a.price)}</span></button>`).join('')}</div>`,
+  addons: (p, d) => `<div class="opts">${ADDONS[p.cat].map(a => `<button type="button" class="opt ${d.addons.includes(a.key) ? 'on' : ''}" data-act="addon" data-v="${a.key}"><span class="check"></span>${thumb(a.img, art.addonArt(a.key))}<span class="opt-main"><span class="opt-title">${a.name}</span><span class="opt-sub">${a.note}</span></span><span class="opt-price">+${yen(a.price)}</span></button>`).join('')}</div>`,
   gift: (p, d) => {
     const g = d.gift;
     return `<button type="button" class="switch-row ${g.on ? 'on' : ''}" data-act="toggle" data-path="gift.on"><span class="switch"></span><span><b>贈り物として包装する</b><small>のし・メッセージカード・桐箱を選べます</small></span></button>
-      ${g.on ? `<div class="field"><div class="label">包装</div><div class="opts">${WRAPS.map(w => `<button type="button" class="opt ${g.wrap === w.key ? 'on' : ''}" data-act="set" data-path="gift.wrap" data-v="${w.key}"><span class="radio"></span>${w.key === 'kiri' ? ph('IMG-GIFT-KIRI', art.addonArt('kiri'), 'thumb-sm') : ''}<span class="opt-main"><span class="opt-title">${w.name}</span></span><span class="opt-price">${w.price ? '+' + yen(w.price) : '無料'}</span></button>`).join('')}</div></div>
+      ${g.on ? `<div class="field"><div class="label">包装</div><div class="opts">${WRAPS.map(w => `<button type="button" class="opt ${g.wrap === w.key ? 'on' : ''}" data-act="set" data-path="gift.wrap" data-v="${w.key}"><span class="radio"></span>${w.key === 'kiri' ? thumb('IMG-GIFT-KIRI', art.addonArt('kiri')) : ''}<span class="opt-main"><span class="opt-title">${w.name}</span></span><span class="opt-price">${w.price ? '+' + yen(w.price) : '無料'}</span></button>`).join('')}</div></div>
       ${g.wrap === 'kiri' ? `<div class="field"><button type="button" class="switch-row ${g.engrave ? 'on' : ''}" data-act="toggle" data-path="gift.engrave"><span class="switch"></span><span><b>桐箱のふたにメッセージを刻印する</b><small>+${yen(ENGRAVE_PRICE)}・20文字まで</small></span></button></div>` : ''}` : ''}`;
   },
   proof: (p, d) => `<div class="opts">${[['yes', '完成見本を確認してから彫刻する', '無料・ご注文後1〜2営業日でメール送付／ご承認後5〜7営業日で発送', 'おすすめ'], ['no', '確認せず、職人におまかせ', '最短3営業日で発送（お急ぎの方向け）', '']].map(([k, t, s, tag]) => `<button type="button" class="opt ${d.proof === k ? 'on' : ''}" data-act="set" data-path="proof" data-v="${k}"><span class="radio"></span><span class="opt-main">${tag ? `<span class="opt-tag">${tag}</span>` : ''}<span class="opt-title">${t}</span><span class="opt-sub">${s}</span></span></button>`).join('')}</div>`,
@@ -599,7 +672,7 @@ function sealBlock(p, d, i) {
   const s = d.seals[i], S0 = SEAL[s.sk], size = p.combos[d.combo][i];
   const eng = S0.cat === 'p' ? [[`${S0.short}に彫る文字`, s.text]] : S0.shape === 'square' ? [['印面の文字', s.face]] : [['外側の文字', s.outer], ['中央の文字', centerText(s)]];
   return `<div class="sealblk"><div class="sealblk-h">${p.isSet ? `<span class="sealno">${i + 1}</span>` : ''}<b>${esc(S0.short)}</b><span>${MAT[d.material].name}・${mm(size)}${shapeLabel(s.sk)}</span></div>
-    ${eng.map(([k, v]) => `<div class="engr"><span class="engr-k">${k}</span><span class="engr-v">${esc(v || '—')}</span></div>`).join('')}${kvSeal(p, d, i)}</div>`;
+    <div class="engr-wrap"><div class="engr-list">${eng.map(([k, v]) => `<div class="engr"><span class="engr-k">${k}</span><span class="engr-v">${esc(v || '—')}</span></div>`).join('')}</div>${S0.cat === 'p' ? (s.text ? stampFor(d, s, 64) : '') : sealDiagram(s.sk, s, true)}</div>${kvSeal(p, d, i)}</div>`;
 }
 function extrasBlock(p, d) {
   const rows = [];
@@ -624,7 +697,7 @@ function cfSeal(p, d, i) {
   const s = d.seals[i], S0 = SEAL[s.sk], size = p.combos[d.combo][i];
   const f = S0.cat === 'p' ? 'text' : S0.shape === 'square' ? 'face' : 'outer';
   let eng;
-  if (S0.cat === 'p') eng = `<div class="cf-eng"><p class="engrave-line">${S0.short}に彫る文字：<b>${esc(s.text)}</b></p><div class="charbox lg">${charBoxes(s.text)}</div></div>`;
+  if (S0.cat === 'p') eng = `<div class="cf-eng eng-grid"><p class="engrave-line">${S0.short}に彫る文字：<b>${esc(s.text)}</b></p><div class="stamp-wrap">${stampFor(d, s, 88)}<span>印影イメージ</span></div><div class="charbox lg">${charBoxes(s.text)}</div></div>`;
   else if (S0.shape === 'square') eng = `<div class="cf-eng"><p class="engrave-line">${S0.short}に彫る文字：<b>${esc(s.face)}</b></p><div class="charbox sm">${charBoxes(s.face)}</div><p class="engrave-line" style="margin-top:6px;font-size:12px">配置：${layoutLabel(s.layout)}</p></div>`;
   else eng = `<div class="cf-eng"><p class="engrave-line">${S0.short}に彫る文字</p><p class="engrave-line">外側：<b>${esc(s.outer)}</b></p><div class="charbox sm">${charBoxes(s.outer)}</div><p class="engrave-line" style="margin-top:8px">中央：<b>${esc(centerText(s))}</b></p><div class="charbox sm">${charBoxes(centerText(s))}</div></div>`;
   return `<div class="cf-seal"><div class="sealblk-h">${p.isSet ? `<span class="sealno">${i + 1}</span>` : ''}<b>${S0.short}</b><span>${MAT[d.material].name}・${mm(size)}${shapeLabel(s.sk)}</span></div>${eng}${kvSeal(p, d, i)}
@@ -643,7 +716,7 @@ function openConfirm(p, d) {
 function cartItem(it) {
   const p = P[it.pid], d = it.d;
   return `<article class="citem" data-item="${it.id}">
-    <div class="citem-h">${ph(p.img, art.product(p, d.material))}<div class="citem-t"><b>${esc(p.title)}</b><span>${MAT[d.material].name}｜${comboLabel(p, d.combo)}</span></div><b class="citem-p">${yen(it.price)}</b></div>
+    <div class="citem-h">${thumb(p.img, art.product(p, d.material), '')}<div class="citem-t"><b>${esc(p.title)}</b><span>${MAT[d.material].name}｜${comboLabel(p, d.combo)}</span></div><b class="citem-p">${yen(it.price)}</b></div>
     ${whoBlock(p, d)}${d.seals.map((s, i) => sealBlock(p, d, i)).join('')}${extrasBlock(p, d)}${histBlock(it.history)}
     <div class="citem-act"><button type="button" class="btn btn-shu btn-sm" data-act="cartEditText" data-id="${it.id}">${ICON.pen} 彫刻文字を修正</button><button type="button" class="btn btn-line btn-sm" data-act="cartEditAll" data-id="${it.id}">その他の内容を変更</button><button type="button" class="btn-txt" data-act="cartRemove" data-id="${it.id}">削除</button></div>
     <details class="store-view"><summary>店舗にはこの内容で届きます（プロトタイプの説明）</summary><pre class="otext">${esc(orderText(p, d))}</pre></details>
@@ -802,9 +875,9 @@ function vOverview(q) {
   const tabs = [['site', 'サイト構成（18ページ）'], ['flow', '購入フロー'], ['var', 'バリエーション・オプション'], ['wix', 'Wix実装方針'], ['plan', '進め方']];
   let n = 1;
   const link = (id, label, ex) => `<li><a href="#/${id}"><span class="no">${n++}</span>${label}${ex ? `<em>${ex}</em>` : ''}</a></li>`;
-  const prod = (ids, ex) => ids.map(id => link('p/' + id, P[id].title, ex)).join('');
+  const prod = (ids, ex) => ids.map(id => link('p/' + id, (IMGS[P[id].img] ? thumb(P[id].img, '', 'tree-th') : '') + P[id].title, ex)).join('');
   const site = `<ul class="tree">
-    <li><b><span class="tag tag-kin">1ページ</span>ショップトップ（兼 商品一覧）</b><ul>${link('', 'ショップトップ', '個人／会社の入口・お祝いから選ぶ')}</ul></li>
+    <li><b><span class="tag tag-kin">1ページ</span>ショップトップ（兼 商品一覧）</b><ul>${link('', (IMGS['IMG-HERO'] ? thumb('IMG-HERO', '', 'tree-th') : '') + 'ショップトップ', '個人／会社の入口・お祝いから選ぶ')}</ul></li>
     <li><b><span class="tag tag-shu">3ページ</span>個人印の単品</b><ul>${prod(PERSONAL_SINGLE, 'テンプレートA')}</ul></li>
     <li><b><span class="tag tag-shu">4ページ</span>個人印のセット</b><ul>${prod(PERSONAL_SET, 'テンプレートB')}</ul></li>
     <li><b><span class="tag tag-ai">4ページ</span>会社印の単品</b><ul>${prod(COMPANY_SINGLE, 'テンプレートC')}</ul></li>
@@ -835,7 +908,7 @@ function vOverview(q) {
   const L = (c, t) => `<span class="lvl lvl-${c}">${t}</span>`;
   const implRows = [
     ['商品登録（14商品）・写真・説明文', L('std', 'Wix標準'), '◎ 管理画面で編集'], ['素材×サイズ（組み合わせ）と価格', L('std', 'Wix標準') + '<br>商品オプション→バリエーション', '◎ 価格・在庫も編集可'], ['カテゴリ（個人／会社・単品／セット）', L('std', 'Wix標準'), '◎'],
-    ['ショップトップ・バナー・お祝いから選ぶ', L('ed', 'エディタ') + '<br>シーンはURLで商品ページへ引き継ぎ', '◎ 文言・写真・リンク先'], ['名入れフォーム（使う方／彫る文字／運気／ケース等）', L('velo', 'Velo') + '<br>商品ページに組み込み', '○ 選択肢はCMSで編集'],
+    ['ショップトップ・バナー・お祝いから選ぶ', L('ed', 'エディタ') + '<br>シーンはURLで商品ページへ引き継ぎ', '◎ 文言・写真・リンク先'], ['商品写真ギャラリー・拡大表示・素材ごとの写真', L('std', 'Wix標準') + '<br>商品メディア＋オプションへの写真の紐づけ', '◎ 写真の追加・差し替え'], ['印影イメージ（文字の並びの確認）', L('velo', 'Velo') + '<br>カスタム要素で図を表示', '—'], ['名入れフォーム（使う方／彫る文字／運気／ケース等）', L('velo', 'Velo') + '<br>商品ページに組み込み', '○ 選択肢はCMSで編集'],
     ['セットの一本ごとの指定', L('velo', 'Velo'), '○'], ['旧字体・異体字の候補、入力チェック', L('velo', 'Velo'), '○ 候補はCMSで追加'], ['確認画面・文字だけ修正', L('velo', 'Velo'), '—'],
     ['カートでの確認・修正', L('std', 'Wix標準') + '＋' + L('velo', 'Velo') + '<br>同じ選択肢のまま名入れ内容を差し替え', '—'], ['有料のケース・朱肉・包装', L('std', 'Wix標準') + '<br>付属品商品として同時にカート追加', '◎ 価格を編集可'],
     ['受注画面での一本ごとの表示', L('std', 'Wix標準') + '<br>注文詳細の名入れ情報（テキスト）', '◎ 閲覧・印刷'], ['作業指示書の印刷（任意）', L('velo', 'Velo') + '<br>ダッシュボードページ', '◎ 閲覧・印刷'],
@@ -864,7 +937,7 @@ const vNotFound = () => '<div class="narrow empty"><h1>ページが見つかり�
    ========================================================= */
 function openSheet(title, body, foot, cls = '') {
   $('#layer').innerHTML = `<div class="ovl ${cls}"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="sheet-h"><h3>${title}</h3><button type="button" class="icon-btn" data-act="close" aria-label="閉じる">${ICON.x}</button></div><div class="sheet-b">${body}</div>${foot ? `<div class="sheet-f">${foot}</div>` : ''}</div></div>`;
-  document.body.classList.add('modal-open'); loadImages($('#layer'));
+  document.body.classList.add('modal-open');
 }
 function closeLayer() { $('#layer').innerHTML = ''; document.body.classList.remove('modal-open'); EDIT = null; }
 let toastT, toastAt = 0;
@@ -900,7 +973,7 @@ function protoNavHTML() {
     <button type="button" class="pn-btn" data-act="protoFrame">${ICON.phone} スマートフォン枠で表示<span class="st ${isFrame() ? 'on' : ''}">${isFrame() ? 'ON' : 'OFF'}</span></button>
     <button type="button" class="pn-btn" data-act="protoDev">Wix実装メモ・画像IDを表示<span class="st ${S.prefs.dev ? 'on' : ''}">${S.prefs.dev ? 'ON' : 'OFF'}</span></button>
     <button type="button" class="pn-btn" data-act="protoReset">入力・カート・テスト注文を初期化<span class="st">リセット</span></button></div>
-  <p class="pn-foot">※店舗名・価格・文章・写真はすべて仮のものです。貴店の商品データ・写真・既存サイトの配色に合わせて制作します。<br>※写真の位置には仮のイラストを置いています。</p>`;
+  <p class="pn-foot">※店舗名・価格・文章は仮のものです。貴店の商品データ・既存サイトの配色に合わせて制作します。<br>※写真は画像生成AIで作成したイメージです。制作時に貴店の商品写真へ差し替えます。<br>※「印影イメージ」は文字の並びを確かめるための表示で、実際の字形は職人が字入れします。</p>`;
 }
 function renderProtoNav() { const el = $('#protoPanel'); if (el && isFrame()) el.innerHTML = protoNavHTML(); }
 const isFrame = () => document.body.classList.contains('frame');
@@ -911,7 +984,7 @@ function applyFrame() {
 function openIntro() {
   openSheet('このプロトタイプについて', `<p class="cf-lead">印鑑専門店さまのオンラインストア リニューアルに向けて作成した、<b>実際に操作できるスマートフォン画面案</b>です。</p>
     <ol class="flow-list" style="margin-top:12px"><li>ショップトップから、用途やお祝いの場面で商品を選ぶ</li><li>素材・サイズを比べて選び、名入れ（使う方・彫る文字・運気・ケース）を入力</li><li>確認画面とカートで、<b>素材やケースを保ったまま文字だけ</b>を修正</li><li>テスト注文をして、店舗側の受注画面で一本ごとの内容を確認</li></ol>
-    <p class="hint">店舗名・価格・文章・写真は仮のものです。入力内容はこのブラウザ内にだけ保存されます。</p>`, '<button type="button" class="btn btn-shu btn-block" data-act="close">はじめる</button>');
+    <p class="hint">店舗名・価格・文章は仮のもので、写真は画像生成AIで作成したイメージです（制作時に貴店の商品写真へ差し替えます）。入力内容はこのブラウザ内にだけ保存されます。</p>`, '<button type="button" class="btn btn-shu btn-block" data-act="close">はじめる</button>');
 }
 
 /* =========================================================
@@ -963,15 +1036,18 @@ function ctx(el) {
 }
 function live(c) {
   const { root, p, d } = c;
-  $$('[data-live]', root).forEach(el => { const [k, i] = el.dataset.live.split(':'); if (LIVE[k]) el.innerHTML = LIVE[k](p, d, i === undefined ? undefined : +i); });
+  $$('[data-live]', root).forEach(el => { const [k, i] = el.dataset.live.split(':'); if (!LIVE[k]) return; const h = LIVE[k](p, d, i === undefined ? undefined : +i); if (el._h !== h) { el.innerHTML = h; el._h = h; } });
   $$('[data-b]', root).forEach(el => { if (el === document.activeElement) return; const v = getPath(d, el.dataset.b); if (el.type === 'checkbox') el.checked = !!v; else if (el.value !== String(v ?? '')) el.value = v ?? ''; });
   $$('[data-show]', root).forEach(el => { let ex = el.dataset.show; const neg = ex[0] === '!'; if (neg) ex = ex.slice(1); const [path, val] = ex.split('='); const v = getPath(d, path); let ok = val === undefined ? !!v : String(v) === val; if (neg) ok = !ok; el.hidden = !ok; });
-  loadImages(root);
 }
 function after(c) { syncAuto(c.p, c.d); live(c); revalidate(c); if (c.kind === 'form') saveSoon(); }
 function markCustom(d, path) { const m = path.match(/^seals\.(\d+)\.(text|outer|face)$/); if (!m) return; const s = d.seals[+m[1]]; if (m[2] === 'text') s.mode = 'custom'; if (m[2] === 'outer') s.outerCustom = true; if (m[2] === 'face') s.faceCustom = true; }
 
 const ACT = {
+  viewer(t) { openViewer(+t.dataset.i); },
+  vwStep(t) { vwStep(+t.dataset.d); },
+  galStep(t) { galStep(+t.dataset.d); },
+  galGo(t) { galGo(+t.dataset.i); },
   scroll(t) { const el = document.getElementById(t.dataset.to); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   close() { closeLayer(); },
   menu() { openDrawer(); },
@@ -1081,7 +1157,7 @@ const ACT = {
    入力・クリックの受け付け
    ========================================================= */
 document.addEventListener('click', e => {
-  if (e.target.classList && e.target.classList.contains('ovl')) { closeLayer(); return; }
+  if (e.target.classList && (e.target.classList.contains('ovl') || e.target.classList.contains('vw-slide'))) { closeLayer(); return; }
   const t = e.target.closest('[data-act]'); if (!t) return;
   const fn = ACT[t.dataset.act]; if (!fn) return;
   e.preventDefault(); fn(t, e);
@@ -1100,30 +1176,57 @@ function onInput(e) {
 }
 document.addEventListener('input', onInput);
 document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' || e.target.type === 'radio' || e.target.type === 'checkbox' || e.target.type === 'date') onInput(e); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#layer .ovl')) closeLayer(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#layer .ovl')) { closeLayer(); return; }
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const d = e.key === 'ArrowRight' ? 1 : -1;
+  if ($('.viewer')) { e.preventDefault(); vwStep(d); return; }
+  const a = document.activeElement;
+  if (a && a.closest && a.closest('.gal, .gal-thumbs')) { e.preventDefault(); galStep(d); }
+});
 
 /* =========================================================
-   画像の差し替え（images/ID.jpg または .png があれば表示）
+   写真の読み込み・ギャラリー・拡大表示
    ========================================================= */
-const IMG_CACHE = {};
-function tryImg(id, cb) {
-  if (id in IMG_CACHE) { if (Array.isArray(IMG_CACHE[id])) IMG_CACHE[id].push(cb); else cb(IMG_CACHE[id]); return; }
-  IMG_CACHE[id] = [cb];
-  const exts = ['jpg', 'png', 'webp'];
-  const next = () => {
-    if (!exts.length) { const q = IMG_CACHE[id]; IMG_CACHE[id] = null; q.forEach(f => f(null)); return; }
-    const url = `images/${id}.${exts.shift()}`, im = new Image();
-    im.onload = () => { const q = IMG_CACHE[id]; IMG_CACHE[id] = url; q.forEach(f => f(url)); };
-    im.onerror = next; im.src = url;
-  };
-  next();
+document.addEventListener('load', e => { const t = e.target; if (t.classList && t.classList.contains('ph-img')) { t.classList.add('ld'); LOADED.add(t.dataset.id); } }, true);
+document.addEventListener('error', e => {
+  const t = e.target; if (!t.classList || !t.classList.contains('ph-img')) return;
+  const box = t.closest('.ph'); if (box) box.classList.add('ph-miss');
+  t.hidden = true;
+}, true);
+const galTrack = () => $('.gal-track');
+function galSync(track) {
+  const gal = track.closest('[data-gal]'); if (!gal) return;
+  const n = track.children.length, i = Math.min(Math.round(track.scrollLeft / Math.max(track.clientWidth, 1)), n - 1);
+  const c = gal.querySelector('.gal-count b'); if (c) c.textContent = i + 1;
+  const th = gal.nextElementSibling;
+  if (th && th.classList.contains('gal-thumbs')) $$('button', th).forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-current', j === i ? 'true' : 'false'); });
+  gal.classList.toggle('at-start', i <= 0); gal.classList.toggle('at-end', i >= n - 1);
 }
-function loadImages(root = document) {
-  $$('.ph[data-img]', root).forEach(el => {
-    if (el.dataset.done) return; el.dataset.done = '1';
-    tryImg(el.dataset.img, url => { if (!url || el.querySelector('img')) return; const img = new Image(); img.className = 'ph-img'; img.alt = ''; img.decoding = 'async'; img.src = url; el.appendChild(img); });
-  });
+function galGo(i, smooth = true) { const t = galTrack(); if (t) t.scrollTo({ left: i * t.clientWidth, behavior: smooth ? 'smooth' : 'auto' }); }
+function galStep(d) { const t = galTrack(); if (t) t.scrollBy({ left: d * t.clientWidth, behavior: 'smooth' }); }
+function openViewer(i) {
+  if (!GAL.length) return;
+  $('#layer').innerHTML = `<div class="ovl viewer" role="dialog" aria-modal="true" aria-label="写真の拡大表示">
+    <div class="vw-track">${GAL.map(s => `<figure class="vw-slide"><img src="${imgURL(s.id, true)}" alt="${esc(altOf(s.id))}" decoding="async"><figcaption>${s.cap}</figcaption></figure>`).join('')}</div>
+    <button type="button" class="vw-btn vw-close" data-act="close" aria-label="閉じる">${ICON.x}</button>
+    <button type="button" class="vw-btn vw-nav prev" data-act="vwStep" data-d="-1" aria-label="前の写真">${ICON.chevron}</button><button type="button" class="vw-btn vw-nav next" data-act="vwStep" data-d="1" aria-label="次の写真">${ICON.chevron}</button>
+    <span class="vw-count"><b>${i + 1}</b> / ${GAL.length}</span></div>`;
+  document.body.classList.add('modal-open');
+  const t = $('.vw-track'); t.scrollLeft = i * t.clientWidth; vwSync(t);
+  $('.vw-close').focus({ preventScroll: true });
 }
+function vwSync(t) {
+  const n = t.children.length, i = Math.min(Math.round(t.scrollLeft / Math.max(t.clientWidth, 1)), n - 1);
+  const c = $('.vw-count b'); if (c) c.textContent = i + 1;
+  const v = $('.viewer'); if (v) { v.classList.toggle('at-start', i <= 0); v.classList.toggle('at-end', i >= n - 1); }
+}
+function vwStep(d) { const t = $('.vw-track'); if (t) t.scrollBy({ left: d * t.clientWidth, behavior: 'smooth' }); }
+document.addEventListener('scroll', e => {
+  const t = e.target; if (!t.classList) return;
+  if (t.classList.contains('gal-track')) galSync(t);
+  else if (t.classList.contains('vw-track')) vwSync(t);
+}, true);
 
 /* =========================================================
    ルーティング
@@ -1152,7 +1255,8 @@ function render(keep) {
   document.body.dataset.page = a || 'top';
   const n = S.cart.length, badge = $('#cartBadge'); badge.textContent = n; badge.hidden = !n;
   const fc = formCtx(); if (fc) live(fc);
-  loadImages($('#view')); renderProtoNav();
+  renderProtoNav();
+  const gt = galTrack(); if (gt) galSync(gt);
   sc.scrollTop = top;
   if (r.q.s) setTimeout(() => ACT.scroll({ dataset: { to: r.q.s } }), 80);
   if (FLASH) { const el = $(`[data-item="${FLASH}"]`); FLASH = null; if (el) { el.classList.add('flash'); setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); setTimeout(() => el.classList.remove('flash'), 2400); } }
