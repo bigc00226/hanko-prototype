@@ -17,7 +17,7 @@ const page = js => {
   if (/<\/script/i.test(js)) throw new Error('JS contains </script>');
   return read('shell.html').replace('/*CSS*/', () => css).replace('/*JS*/', () => js);
 };
-const parts = [read('data.js'), imgs, read('art.js'), read('app.js')];
+const parts = [read('data.js'), imgs, read('art.js'), read('biz.js'), read('top.js'), read('app.js')];
 const ids = [...imgs.matchAll(/"(IMG-[A-Z0-9-]+)":/g)].map(m => m[1]);
 
 // 公開用の完成版
@@ -31,7 +31,7 @@ let note = `(${ids.length} images)`;
 if (args.includes('--standalone')) {
   const embed = ids.filter(id => existsSync(join(root, 'images', id + '.webp')))
     .map(id => `IMGS[${JSON.stringify(id)}].d = 'data:image/webp;base64,${readFileSync(join(root, 'images', id + '.webp')).toString('base64')}';`).join('\n');
-  const solo = page([parts[0], imgs, embed, parts[2], parts[3]].join('\n'));
+  const solo = page([parts[0], imgs, embed, ...parts.slice(2)].join('\n'));
   writeFileSync(join(root, 'index-standalone.html'), solo);
   note += ` + index-standalone.html ${(Buffer.byteLength(solo) / 1024 / 1024).toFixed(2)} MB`;
 }
